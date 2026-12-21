@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import useLastFmStore from '@/store/useLastFmStore';
+import useMusicStore from '@/store/useMusicStore';
 import { accentRgba, applyAccent } from '@/lib/accent';
 
 /**
@@ -14,7 +14,7 @@ import { accentRgba, applyAccent } from '@/lib/accent';
  * Transform + opacity only, skipped entirely for reduced motion.
  */
 export function AccentSplash() {
-  const accentColor = useLastFmStore((state) => state.accentColor);
+  const accentColor = useMusicStore((state) => state.accentColor);
   const applied = useRef<string | null>(null);
   const [splash, setSplash] = useState<{ id: number; color: string } | null>(null);
 
@@ -22,7 +22,7 @@ export function AccentSplash() {
   useEffect(() => {
     (window as unknown as Record<string, unknown>).__accentPreview = (color?: string) => {
       const next = color || `hsl(${Math.round(Math.random() * 360)} 55% 58%)`;
-      useLastFmStore.getState().setAccentColor(next);
+      useMusicStore.getState().setAccentColor(next);
     };
   }, []);
 

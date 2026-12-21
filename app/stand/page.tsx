@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 const ITEMS = [
   { href: '/work', index: '02', label: 'Работы', meta: '2 проекта' },
-  { href: '/music', index: '03', label: 'Музыка', meta: 'Last.fm' },
+  { href: '/music', index: '03', label: 'Музыка', meta: 'ListenBrainz' },
 ];
 
 const REFERENCES = [
@@ -41,9 +41,9 @@ function Variant({
   return (
     <section className="grid gap-6 border-t border-[rgba(184,173,158,0.1)] py-10 md:grid-cols-[230px_1fr] md:gap-8 md:py-12">
       <div className="flex flex-col gap-2">
-        <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-text-muted">{id}</span>
+        <span className="font-mono text-[0.625rem] uppercase tracking-[0.22em] text-text-muted">{id}</span>
         <h2 className="font-display text-lg font-black uppercase leading-none tracking-tight text-text">{name}</h2>
-        <p className="mt-1 max-w-[210px] font-mono text-[10px] leading-relaxed text-text-dim">{note}</p>
+        <p className="mt-1 max-w-[210px] font-mono text-[0.625rem] leading-relaxed text-text-dim">{note}</p>
       </div>
       <div className="flex flex-col items-start gap-7">{children}</div>
     </section>
@@ -62,7 +62,7 @@ function IndexLink({ href, index, label }: { href: string; index: string; label:
         aria-hidden="true"
         className={`pointer-events-none absolute left-0 top-0 h-px w-full origin-left scale-x-0 bg-accent transition-transform duration-700 ${EASE} group-hover:scale-x-100`}
       />
-      <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-text-muted transition-colors duration-300 group-hover:text-accent">
+      <span className="font-mono text-[0.625rem] uppercase tracking-[0.22em] text-text-muted transition-colors duration-300 group-hover:text-accent">
         {index}
       </span>
       <span className="flex items-center gap-2">
@@ -84,11 +84,11 @@ export default function StandPage() {
       <div className="mx-auto w-full max-w-6xl">
         {/* header */}
         <header className="flex flex-col gap-4 border-b border-[rgba(184,173,158,0.12)] pb-8">
-          <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-text-muted">Стенд / 2026</span>
+          <span className="font-mono text-[0.625rem] uppercase tracking-[0.22em] text-text-muted">Стенд / 2026</span>
           <h1 className="font-brand text-[clamp(2rem,6vw,4rem)] font-black uppercase leading-[0.95] tracking-tighter text-text">
             Hero links
           </h1>
-          <p className="max-w-[560px] font-mono text-[11px] leading-relaxed text-text-dim">
+          <p className="max-w-[560px] font-mono text-[0.6875rem] leading-relaxed text-text-dim">
             Восемь вариантов пары «Работы / Музыка» для главного экрана. Все без коробок: типографика, линии, стрелки.
             Скажи номер — поставлю на главную.
           </p>
@@ -97,25 +97,25 @@ export default function StandPage() {
         {/* references */}
         <section className="grid gap-6 border-b border-[rgba(184,173,158,0.12)] py-10 md:grid-cols-[230px_1fr] md:gap-8">
           <div className="flex flex-col gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-text-muted">REF</span>
+            <span className="font-mono text-[0.625rem] uppercase tracking-[0.22em] text-text-muted">REF</span>
             <h2 className="font-display text-lg font-black uppercase leading-none tracking-tight text-text">Референсы</h2>
-            <p className="mt-1 max-w-[210px] font-mono text-[10px] leading-relaxed text-text-dim">
+            <p className="mt-1 max-w-[210px] font-mono text-[0.625rem] leading-relaxed text-text-dim">
               Что смотрел, прежде чем рисовать варианты.
             </p>
           </div>
           <ol className="grid gap-x-10 gap-y-3 sm:grid-cols-2">
             {REFERENCES.map((ref, i) => (
               <li key={ref.url} className="group flex items-baseline gap-3 border-b border-[rgba(184,173,158,0.07)] pb-2">
-                <span className="font-mono text-[9px] tabular-nums text-text-muted">0{i + 1}</span>
+                <span className="font-mono text-[0.5625rem] tabular-nums text-text-muted">0{i + 1}</span>
                 <a
                   href={ref.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-mono text-[11px] text-text transition-colors duration-300 hover:text-accent"
+                  className="font-mono text-[0.6875rem] text-text transition-colors duration-300 hover:text-accent"
                 >
                   {ref.name}
                 </a>
-                <span className="font-mono text-[9px] text-text-muted">{ref.note}</span>
+                <span className="font-mono text-[0.5625rem] text-text-muted">{ref.note}</span>
                 <ArrowUpRight className="ml-auto h-3 w-3 shrink-0 text-text-muted transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </li>
             ))}
@@ -192,7 +192,7 @@ export default function StandPage() {
                   aria-hidden="true"
                   className={`absolute inset-0 origin-left scale-x-0 bg-accent/[0.07] transition-transform duration-500 ${EASE} group-hover:scale-x-100`}
                 />
-                <span className="relative font-mono text-[10px] tabular-nums text-text-muted transition-colors group-hover:text-accent">
+                <span className="relative font-mono text-[0.625rem] tabular-nums text-text-muted transition-colors group-hover:text-accent">
                   {it.index}
                 </span>
                 <span className="relative flex-1 font-display text-base font-black uppercase leading-none tracking-tight text-text transition-all duration-500 group-hover:translate-x-1 group-hover:text-accent">
@@ -234,7 +234,7 @@ export default function StandPage() {
                 <span className="font-display text-[1.35rem] font-black uppercase leading-none tracking-tight text-text transition-all duration-500 group-hover:translate-x-1 group-hover:text-accent">
                   {it.label}
                 </span>
-                <span className="relative block h-3 w-[92px] shrink-0 text-right font-mono text-[9px] uppercase tracking-[0.18em]">
+                <span className="relative block h-3 w-[92px] shrink-0 text-right font-mono text-[0.5625rem] uppercase tracking-[0.18em]">
                   <span className="absolute right-0 top-0 text-text-muted transition-all duration-300 group-hover:opacity-0">
                     {it.meta}
                   </span>
@@ -253,7 +253,7 @@ export default function StandPage() {
         <Variant id="V8" name="Линия до края" note="Название, затем линия до стрелки: на hover линия становится акцентной.">
           {ITEMS.map((it) => (
             <Link key={it.href} href={it.href} className="group flex w-full max-w-[440px] items-center gap-3 py-2">
-              <span className="font-mono text-[10px] tabular-nums text-text-muted transition-colors group-hover:text-accent">
+              <span className="font-mono text-[0.625rem] tabular-nums text-text-muted transition-colors group-hover:text-accent">
                 {it.index}
               </span>
               <span className="font-display text-[1.2rem] font-black uppercase leading-none tracking-tight text-text transition-colors duration-300 group-hover:text-accent">
@@ -268,7 +268,7 @@ export default function StandPage() {
           ))}
         </Variant>
 
-        <footer className="mt-4 flex items-center justify-between border-t border-[rgba(184,173,158,0.12)] pt-6 font-mono text-[9px] uppercase tracking-[0.2em] text-text-muted">
+        <footer className="mt-4 flex items-center justify-between border-t border-[rgba(184,173,158,0.12)] pt-6 font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-text-muted">
           <span>sh20fk / stand</span>
           <span>localhost:3000/stand</span>
         </footer>

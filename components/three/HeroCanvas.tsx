@@ -47,7 +47,9 @@ export default function HeroCanvas() {
       <Canvas
         camera={{ position: [0, 0, 6.5], fov: 45 }}
         gl={{ preserveDrawingBuffer: false, antialias: true, alpha: true, powerPreference: 'high-performance' }}
-        dpr={[1, 1]}
+        // Без этого canvas рисуется в 1× и на HiDPI/масштабе Windows (125–150%)
+        // растягивается мылом. Ограничиваем сверху 2×, чтобы не жечь GPU на 3× телефонах.
+        dpr={[1, 2]}
         frameloop={inView ? 'demand' : 'never'}
         style={{ pointerEvents: 'none' }}
         className="w-full h-full"

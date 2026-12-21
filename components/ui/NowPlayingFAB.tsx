@@ -1,6 +1,6 @@
-﻿'use client';
+'use client';
 import { useEffect, useRef, useState } from 'react';
-import useLastFmStore from '@/store/useLastFmStore';
+import useMusicStore from '@/store/useMusicStore';
 import { motion, AnimatePresence } from 'framer-motion';
 import { spring } from '@/lib/animations';
 import Image from 'next/image';
@@ -9,7 +9,7 @@ import { getTrackImage } from '@/lib/utils';
 import { Play, Pause, X, ArrowUpRight, Music } from 'lucide-react';
 
 export function NowPlayingFAB() {
-  const { nowPlaying } = useLastFmStore();
+  const { nowPlaying } = useMusicStore();
   const [isExpanded, setIsExpanded] = useState(false);
   const [isPlayingPreview, setIsPlayingPreview] = useState(false);
 
@@ -22,7 +22,7 @@ export function NowPlayingFAB() {
   const barsRef = useRef<(HTMLSpanElement | null)[]>([]);
 
   const previewUrl = nowPlaying?.previewUrl;
-  const isNowPlayingLive = nowPlaying?.['@attr']?.nowplaying === 'true';
+  const isNowPlayingLive = nowPlaying?.isPlaying === true;
 
   // Handle outside clicks to collapse the detailed view
   useEffect(() => {
@@ -200,7 +200,7 @@ export function NowPlayingFAB() {
             exit={{ opacity: 0, y: 30, scale: 0.9 }}
             whileHover={{ scale: 1.03 }}
             transition={spring.snappy}
-            className="h-[52px] rounded-[26px] bg-surface/90 border border-[rgba(184,173,158,0.12)] backdrop-blur-[15px] px-4 flex items-center gap-3 cursor-pointer select-none"
+            className="h-[3.25rem] rounded-[1.625rem] bg-surface/90 border border-[rgba(184,173,158,0.12)] backdrop-blur-[15px] px-4 flex items-center gap-3 cursor-pointer select-none"
           >
             <div className="relative w-8 h-8 rounded-md overflow-hidden shrink-0">
               {coverUrl ? (
@@ -216,8 +216,8 @@ export function NowPlayingFAB() {
             </div>
             
             <div className="flex flex-col items-start pr-2">
-              <div className="font-mono text-xs text-text max-w-[140px] truncate">{nowPlaying.name}</div>
-              <div className="font-body text-[10px] text-text-muted max-w-[140px] truncate">{nowPlaying.artist?.['#text']}</div>
+              <div className="font-mono text-xs text-text max-w-[8.75rem] truncate">{nowPlaying.name}</div>
+              <div className="font-body text-[0.625rem] text-text-muted max-w-[8.75rem] truncate">{nowPlaying.artist}</div>
             </div>
 
             {/* Micro compact equalizers */}
@@ -240,7 +240,7 @@ export function NowPlayingFAB() {
           <motion.div
             layoutId="fab-container"
             transition={spring.snappy}
-            className="w-[290px] p-5 rounded-2xl bg-surface/95 border border-[rgba(184,173,158,0.18)] backdrop-blur-[20px] shadow-2xl flex flex-col gap-4 select-none"
+            className="w-[18.125rem] p-5 rounded-2xl bg-surface/95 border border-[rgba(184,173,158,0.18)] backdrop-blur-[20px] shadow-2xl flex flex-col gap-4 select-none"
           >
             {/* Header row */}
             <div className="flex items-center justify-between">
@@ -249,8 +249,8 @@ export function NowPlayingFAB() {
                   <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isNowPlayingLive ? 'bg-green-400' : 'bg-amber-400'}`}></span>
                   <span className={`relative inline-flex rounded-full h-2 w-2 ${isNowPlayingLive ? 'bg-green-500' : 'bg-amber-500'}`}></span>
                 </span>
-                <span className="font-mono text-[9px] uppercase tracking-wider text-text-muted">
-                  {isNowPlayingLive ? 'Now Playing' : 'Last Scrobble'}
+                <span className="font-mono text-[0.5625rem] uppercase tracking-wider text-text-muted">
+                  {isNowPlayingLive ? 'Now Playing' : 'Last Played'}
                 </span>
               </div>
               <button 
@@ -277,11 +277,11 @@ export function NowPlayingFAB() {
                   {nowPlaying.name}
                 </div>
                 <div className="font-body text-xs text-text-muted leading-relaxed mt-1 break-words">
-                  {nowPlaying.artist?.['#text']}
+                  {nowPlaying.artist}
                 </div>
-                {nowPlaying.album?.['#text'] && (
-                  <div className="font-body text-[10px] text-text-muted opacity-80 mt-1 truncate">
-                    {nowPlaying.album['#text']}
+                {nowPlaying.album && (
+                  <div className="font-body text-[0.625rem] text-text-muted opacity-80 mt-1 truncate">
+                    {nowPlaying.album}
                   </div>
                 )}
               </div>
@@ -305,7 +305,7 @@ export function NowPlayingFAB() {
               {previewUrl ? (
                 <button
                   onClick={togglePlayPreview}
-                  className="flex items-center gap-1.5 px-2 py-1 rounded bg-accent/10 hover:bg-accent text-accent hover:text-bg font-mono text-[10px] uppercase transition-all duration-300 cursor-pointer border border-accent/20"
+                  className="flex items-center gap-1.5 px-2 py-1 rounded bg-accent/10 hover:bg-accent text-accent hover:text-bg font-mono text-[0.625rem] uppercase transition-all duration-300 cursor-pointer border border-accent/20"
                 >
                   {isPlayingPreview ? (
                     <>
@@ -320,24 +320,14 @@ export function NowPlayingFAB() {
                   )}
                 </button>
               ) : (
-                <span className="font-mono text-[9px] uppercase text-text-muted opacity-60">
+                <span className="font-mono text-[0.5625rem] uppercase text-text-muted opacity-60">
                   No preview
                 </span>
               )}
             </div>
 
-            {/* Total play statistics and directional details */}
-            <div className="flex items-center justify-between border-t border-[rgba(184,173,158,0.08)] pt-3 text-[10px]">
-              <div className="font-mono text-text-muted">
-                {nowPlaying.userStats?.total && (
-                  <>
-                    Scrobbles:{' '}
-                    <span className="text-text font-semibold">
-                      {Number(nowPlaying.userStats.total).toLocaleString()}
-                    </span>
-                  </>
-                )}
-              </div>
+            {/* Transition to the full statistics page */}
+            <div className="flex items-center justify-end border-t border-[rgba(184,173,158,0.08)] pt-3 text-[0.625rem]">
               <Link 
                 href="/music" 
                 onClick={() => setIsExpanded(false)}

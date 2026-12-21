@@ -1,11 +1,11 @@
 'use client';
-import { useLastFm } from '@/hooks/useLastFm';
+import { useMusic } from '@/hooks/useMusic';
 
 /**
- * Boots the Last.fm polling. The accent colour is applied by AccentSplash
- * (and by the inline script in the document head before first paint).
+ * Boots the ListenBrainz now-playing polling. The accent colour is applied by
+ * AccentSplash (and by the inline script in the document head before first paint).
  */
 export function ClientBoot() {
-  useLastFm();
+  useMusic();
   return null;
 }

@@ -9,30 +9,50 @@ export const size = {
 };
 export const contentType = 'image/png';
 
-const API_KEY = process.env.LASTFM_API_KEY;
-const USER = 'SH20FK';
-const BASE_URL = 'https://ws.audioscrobbler.com/2.0/';
+const USER = process.env.LISTENBRAINZ_USER || 'SH20FK';
+const TOKEN = process.env.LISTENBRAINZ_TOKEN;
+const BASE_URL = 'https://api.listenbrainz.org';
+
+function mapListen(listen: any, isNowPlaying: boolean) {
+  const md = listen?.track_metadata || {};
+  const mm = md.mbid_mapping || {};
+  const ai = md.additional_info || {};
+  const release = mm.caa_release_mbid || mm.release_mbid || ai.release_mbid || md.release_mbid || '';
+  const caaId = mm.caa_id || ai.caa_id;
+  const image = release && caaId
+    ? `https://coverartarchive.org/release/${release}/${caaId}-500.jpg`
+    : release
+      ? `https://coverartarchive.org/release/${release}/front-500`
+      : '';
+  return {
+    name: md.track_name || mm.recording_name || '',
+    artist: md.artist_name || mm.artists?.[0]?.artist_credit_name || '',
+    album: md.release_name || '',
+    image,
+    isNowPlaying,
+  };
+}
 
 async function getNowPlaying() {
-  if (!API_KEY) return null;
   try {
-    const url = `${BASE_URL}?method=user.getrecenttracks&user=${USER}&api_key=${API_KEY}&format=json&limit=1`;
-    const res = await fetch(url, {
-      next: { revalidate: 15 },
-    });
+    const headers: Record<string, string> = {
+      'User-Agent': 'SH20FK-Portfolio/1.0.0 ( salamatinsana111@gmail.com )',
+      ...(TOKEN ? { Authorization: `Token ${TOKEN}` } : {}),
+    };
+    const user = encodeURIComponent(USER);
+
+    const nowRes = await fetch(`${BASE_URL}/1/user/${user}/playing-now`, { headers, next: { revalidate: 15 } });
+    if (nowRes.ok) {
+      const now = await nowRes.json();
+      const active = now?.payload?.listens?.[0];
+      if (active) return mapListen(active, true);
+    }
+
+    const res = await fetch(`${BASE_URL}/1/user/${user}/listens?count=1`, { headers, next: { revalidate: 15 } });
     if (!res.ok) return null;
     const data = await res.json();
-    const track = data?.recenttracks?.track?.[0];
-    if (track) {
-      const isNowPlaying = track['@attr']?.nowplaying === 'true';
-      return {
-        name: track.name,
-        artist: track.artist?.['#text'] || '',
-        album: track.album?.['#text'] || '',
-        image: track.image?.[track.image.length - 1]?.['#text'] || '',
-        isNowPlaying,
-      };
-    }
+    const latest = data?.payload?.listens?.[0];
+    return latest ? mapListen(latest, false) : null;
   } catch (e) {
     console.error('OG Image fetch failed:', e);
   }
@@ -173,7 +193,7 @@ export default async function Image() {
                   letterSpacing: '1px', 
                   color: hasNowPlaying ? '#1B9F72' : '#7A8A97' 
                 }}>
-                  {hasNowPlaying ? 'СЛУШАЮ СЕЙЧАС (LAST.FM)' : 'НЕДАВНО СЛУШАЛ (LAST.FM)'}
+                  {hasNowPlaying ? 'СЛУШАЮ СЕЙЧАС (LISTENBRAINZ)' : 'НЕДАВНО СЛУШАЛ (LISTENBRAINZ)'}
                 </span>
               </div>
               <div

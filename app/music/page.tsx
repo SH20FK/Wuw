@@ -5,25 +5,25 @@ import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { spring } from '@/lib/animations';
 import { ArrowUpRight, Disc3, Headphones, Crown } from 'lucide-react';
-import useLastFmStore from '@/store/useLastFmStore';
+import useMusicStore from '@/store/useMusicStore';
 import { getArtistImage, getTrackImage } from '@/lib/utils';
-import { lastfm } from '@/lib/lastfm-client';
+import { musicClient } from '@/lib/music-client';
+import {
+  MUSIC_PROFILE_URL,
+  type MusicArtist,
+  type MusicRange,
+  type MusicStats,
+  type MusicTrack,
+  type TopTrack,
+} from '@/lib/music';
 
 /* ------------------------------------------------------------------ данные */
-
-type Stats = { playcount: string; registered: string };
-
-const EMPTY_STATS: Stats = { playcount: '—', registered: '—' };
-
-const asList = (value: any) => (Array.isArray(value) ? value : value ? [value] : []);
 
 const fmt = (value?: string | number) => {
   const n = typeof value === 'number' ? value : parseInt(String(value ?? ''), 10);
   if (!Number.isFinite(n)) return '—';
   return n.toLocaleString('ru-RU').replace(/\u00A0/g, ' ');
 };
-
-const artistOf = (track: any) => track?.artist?.['#text'] || track?.artist?.name || '';
 
 const initials = (name: string) => {
   const clean = (name || '').replace(/[^\p{L}\p{N}\s]/gu, ' ').trim();
@@ -34,24 +34,12 @@ const initials = (name: string) => {
     .join('') || '?';
 };
 
-const formatToYekaterinburg = (utsString?: string) => {
-  if (!utsString) return '';
-  const uts = parseInt(utsString, 10);
-  if (isNaN(uts)) return '';
-  return new Intl.DateTimeFormat('ru-RU', {
-    timeZone: 'Asia/Yekaterinburg',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(uts * 1000));
-};
-
 /* ------------------------------------------------------------------ атомы */
 
 /**
- * Обложка с честным фолбэком. Заглушки Last.fm отсекаются ещё в /api/lastfm,
- * поэтому здесь либо настоящая картинка, либо монограмма — без «звёздочек».
+ * Обложка с честным фолбэком. Настоящие URL подставляет /api/music (Cover Art
+ * Archive → iTunes → Deezer → MusicBrainz), поэтому здесь либо картинка, либо
+ * монограмма.
  */
 function Cover({
   track,
@@ -60,7 +48,7 @@ function Cover({
   rounded = 'rounded-xl',
   priority = false,
 }: {
-  track: any;
+  track: MusicTrack | null | undefined;
   className?: string;
   sizes?: string;
   rounded?: string;
@@ -85,7 +73,7 @@ function Cover({
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_30%_25%,#211d29,#0f0d13)]">
-          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-text-muted/80">
+          <span className="font-mono text-[0.625rem] uppercase tracking-[0.16em] text-text-muted/80">
             {initials(track?.name || '')}
           </span>
         </div>
@@ -100,7 +88,7 @@ function ArtistPhoto({
   sizes = '200px',
   rounded = 'rounded-xl',
 }: {
-  artist: any;
+  artist: MusicArtist;
   className?: string;
   sizes?: string;
   rounded?: string;
@@ -131,7 +119,7 @@ function ArtistPhoto({
 }
 
 function MonoLabel({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <span className={`font-mono text-[9px] uppercase tracking-[0.2em] text-text-muted ${className}`}>{children}</span>;
+  return <span className={`font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-text-muted ${className}`}>{children}</span>;
 }
 
 function Bar({ value, max }: { value: number; max: number }) {
@@ -175,14 +163,61 @@ function Skeleton({ className = '' }: { className?: string }) {
   return <div className={`animate-pulse rounded-lg bg-surface ${className}`} />;
 }
 
+/** Переключатель периода для топов: «всё время» / «неделя». */
+function PeriodToggle({
+  period,
+  onChange,
+  layoutId,
+}: {
+  period: MusicRange;
+  onChange: (next: MusicRange) => void;
+  layoutId: string;
+}) {
+  const options: { id: MusicRange; label: string }[] = [
+    { id: 'all', label: 'всё время' },
+    { id: 'week', label: 'неделя' },
+  ];
+  return (
+    <div className="relative flex items-center gap-1 rounded-full border border-[rgba(184,173,158,0.14)] p-1">
+      {options.map((option) => {
+        const active = period === option.id;
+        return (
+          <button
+            key={option.id}
+            type="button"
+            onClick={() => onChange(option.id)}
+            aria-pressed={active}
+            className="relative rounded-full px-3 py-1.5 font-mono text-[0.625rem] uppercase tracking-[0.14em]"
+          >
+            {active && (
+              <motion.span
+                layoutId={layoutId}
+                className="absolute inset-0 rounded-full bg-accent"
+                transition={spring.snappy}
+              />
+            )}
+            <span
+              className={`relative z-10 transition-colors duration-300 ${
+                active ? 'text-bg' : 'text-text-muted hover:text-text'
+              }`}
+            >
+              {option.label}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ hero */
 
-function Hero({ recent }: { recent: any[] }) {
-  const { nowPlaying } = useLastFmStore();
-  const [stats, setStats] = useState<Stats>(EMPTY_STATS);
+function Hero({ recent }: { recent: MusicTrack[] }) {
+  const { nowPlaying } = useMusicStore();
+  const [stats, setStats] = useState<MusicStats | null>(null);
   const [coverLoaded, setCoverLoaded] = useState(false);
 
-  const isLive = nowPlaying?.['@attr']?.nowplaying === 'true';
+  const isLive = nowPlaying?.isPlaying === true;
   const track = nowPlaying || recent[0];
   const coverImg = getTrackImage(track);
   const pending = !track;
@@ -192,14 +227,15 @@ function Hero({ recent }: { recent: any[] }) {
   }, [coverImg]);
 
   useEffect(() => {
-    lastfm('method=user.getinfo')
+    let alive = true;
+    musicClient.stats()
       .then((d) => {
-        if (d?.user) {
-          const year = new Date(d.user.registered.unixtime * 1000).getFullYear();
-          setStats({ playcount: d.user.playcount, registered: year.toString() });
-        }
+        if (alive && d) setStats(d);
       })
       .catch(() => {});
+    return () => {
+      alive = false;
+    };
   }, []);
 
   return (
@@ -225,10 +261,10 @@ function Hero({ recent }: { recent: any[] }) {
         <div className="absolute inset-0 bg-gradient-to-b from-bg/50 via-bg/80 to-bg" />
       </div>
 
-      <div className="mx-auto w-full max-w-[1240px] px-6">
-        <div className="grid items-end gap-8 md:grid-cols-[300px_minmax(0,1fr)] md:gap-12">
+      <div className="mx-auto w-full max-w-[77.5rem] px-6">
+        <div className="grid items-end gap-8 md:grid-cols-[18.75rem_minmax(0,1fr)] md:gap-12">
           {/* конверт */}
-          <div className="relative mx-auto w-[260px] md:mx-0 md:w-[300px]">
+          <div className="relative mx-auto w-[16.25rem] md:mx-0 md:w-[18.75rem]">
             <div
               className="absolute -inset-4 -z-10 rounded-[28px] opacity-45 blur-[44px] transition-colors duration-1000"
               style={{ backgroundColor: 'var(--color-accent)' }}
@@ -262,7 +298,7 @@ function Hero({ recent }: { recent: any[] }) {
               ) : (
                 <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[radial-gradient(circle_at_30%_25%,#211d29,#0f0d13)] text-text-muted">
                   <Disc3 className="h-8 w-8" strokeWidth={1.5} />
-                  <span className="font-mono text-[10px] uppercase tracking-[0.18em]">без обложки</span>
+                  <span className="font-mono text-[0.625rem] uppercase tracking-[0.18em]">без обложки</span>
                 </div>
               )}
             </div>
@@ -296,15 +332,15 @@ function Hero({ recent }: { recent: any[] }) {
                     {track?.name}
                   </h1>
                   <a
-                    href={track?.url || 'https://www.last.fm/user/SH20FK'}
+                    href={track?.url || MUSIC_PROFILE_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-2 inline-block font-body text-lg text-text-dim transition-colors hover:text-accent md:text-xl"
                   >
-                    {artistOf(track) || '—'}
+                    {track?.artist || '—'}
                   </a>
-                  {track?.album?.['#text'] && (
-                    <p className="mt-1 font-mono text-[11px] text-text-muted">{track.album['#text']}</p>
+                  {track?.album && (
+                    <p className="mt-1 font-mono text-[0.6875rem] text-text-muted">{track.album}</p>
                   )}
                 </motion.div>
               </AnimatePresence>
@@ -312,13 +348,13 @@ function Hero({ recent }: { recent: any[] }) {
 
             <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-[rgba(184,173,158,0.1)] pt-5">
               <div>
-                <div className="font-display text-xl font-black leading-none text-text">{fmt(stats.playcount)}</div>
+                <div className="font-display text-xl font-black leading-none text-text">{fmt(stats?.listens)}</div>
                 <MonoLabel className="mt-1.5 block">прослушиваний</MonoLabel>
               </div>
               <div className="h-8 w-px bg-[rgba(184,173,158,0.14)]" />
               <div>
-                <div className="font-display text-xl font-black leading-none text-text">{stats.registered}</div>
-                <MonoLabel className="mt-1.5 block">аккаунт с</MonoLabel>
+                <div className="font-display text-xl font-black leading-none text-text">{fmt(stats?.weekListens)}</div>
+                <MonoLabel className="mt-1.5 block">за неделю</MonoLabel>
               </div>
             </div>
           </div>
@@ -338,18 +374,18 @@ function Hero({ recent }: { recent: any[] }) {
                   href={t.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group w-[104px] shrink-0"
+                  className="group w-[6.5rem] shrink-0"
                 >
                   <Cover
                     track={t}
-                    className="h-[104px] w-[104px] transition-transform duration-500 group-hover:-translate-y-1"
+                    className="h-[6.5rem] w-[6.5rem] transition-transform duration-500 group-hover:-translate-y-1"
                     sizes="104px"
                   />
-                  <span className="mt-2 block truncate font-body text-[11px] text-text-dim transition-colors group-hover:text-accent">
+                  <span className="mt-2 block truncate font-body text-[0.6875rem] text-text-dim transition-colors group-hover:text-accent">
                     {t.name}
                   </span>
-                  <span className="mt-0.5 block truncate font-mono text-[9px] text-text-muted">
-                    {artistOf(t)}
+                  <span className="mt-0.5 block truncate font-mono text-[0.5625rem] text-text-muted">
+                    {t.artist}
                   </span>
                 </a>
               ))}
@@ -363,58 +399,41 @@ function Hero({ recent }: { recent: any[] }) {
 
 /* ------------------------------------------------------------- топ треки */
 
-function TopTracks({ overall, week, loading }: { overall: any[]; week: any[]; loading: boolean }) {
-  const [period, setPeriod] = useState<'all' | 'week'>('all');
+function TopTracks({
+  overall,
+  week,
+  overallUnavailable,
+  loading,
+}: {
+  overall: TopTrack[];
+  week: TopTrack[];
+  overallUnavailable: boolean;
+  loading: boolean;
+}) {
+  const [period, setPeriod] = useState<MusicRange>('all');
   const tracks = period === 'all' ? overall : week;
-  const max = parseInt(tracks[0]?.playcount || '1', 10);
+  const max = tracks[0]?.playcount || 1;
+
+  // ListenBrainz считает статистику за всё время не для всех аккаунтов (API
+  // отвечает 204). Пока её нет — показываем неделю, а не пустой экран.
+  useEffect(() => {
+    if (!loading && overallUnavailable) setPeriod('week');
+  }, [loading, overallUnavailable]);
 
   return (
-    <section className="mx-auto w-full max-w-[1240px] px-6 py-12">
+    <section className="mx-auto w-full max-w-[77.5rem] px-6 py-12">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[rgba(184,173,158,0.1)] pb-4">
         <h2 className="font-display text-2xl font-black uppercase tracking-tight text-text">
           Самые прослушиваемые
         </h2>
 
-        <div className="relative flex items-center gap-1 rounded-full border border-[rgba(184,173,158,0.14)] p-1">
-          {(
-            [
-              { id: 'all', label: 'всё время' },
-              { id: 'week', label: 'неделя' },
-            ] as const
-          ).map((option) => {
-            const active = period === option.id;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                onClick={() => setPeriod(option.id)}
-                aria-pressed={active}
-                className="relative rounded-full px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em]"
-              >
-                {active && (
-                  <motion.span
-                    layoutId="period-pill"
-                    className="absolute inset-0 rounded-full bg-accent"
-                    transition={spring.snappy}
-                  />
-                )}
-                <span
-                  className={`relative z-10 transition-colors duration-300 ${
-                    active ? 'text-bg' : 'text-text-muted hover:text-text'
-                  }`}
-                >
-                  {option.label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        <PeriodToggle period={period} onChange={setPeriod} layoutId="period-pill" />
       </div>
 
       {loading ? (
         <div className="grid gap-x-10 gap-y-1 sm:grid-cols-2">
           {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-            <Skeleton key={i} className="h-[68px]" />
+            <Skeleton key={i} className="h-[4.25rem]" />
           ))}
         </div>
       ) : (
@@ -428,8 +447,10 @@ function TopTracks({ overall, week, loading }: { overall: any[]; week: any[]; lo
             className="grid gap-x-10 sm:grid-cols-2"
           >
             {tracks.length === 0 ? (
-              <p className="col-span-full py-8 font-mono text-[11px] text-text-muted">
-                За неделю пока пусто — Last.fm ещё не собрал статистику.
+              <p className="col-span-full py-8 font-mono text-[0.6875rem] text-text-muted">
+                {period === 'all' && overallUnavailable
+                  ? 'ListenBrainz ещё не посчитал статистику за всё время — она появится позже.'
+                  : 'За неделю пока пусто.'}
               </p>
             ) : (
               tracks.slice(0, 8).map((t, i) => (
@@ -449,12 +470,12 @@ function TopTracks({ overall, week, loading }: { overall: any[]; week: any[]; lo
                       <span className="truncate font-body text-sm text-text transition-colors group-hover:text-accent">
                         {t.name}
                       </span>
-                      <span className="shrink-0 font-mono text-[10px] text-text-dim">{fmt(t.playcount)}</span>
+                      <span className="shrink-0 font-mono text-[0.625rem] text-text-dim">{fmt(t.playcount)}</span>
                     </span>
                     <span className="flex items-center gap-3">
-                      <span className="min-w-0 flex-1 truncate font-mono text-[10px] text-text-muted">{artistOf(t)}</span>
-                      <span className="w-[76px] shrink-0">
-                        <Bar value={parseInt(t.playcount || '0', 10)} max={max} />
+                      <span className="min-w-0 flex-1 truncate font-mono text-[0.625rem] text-text-muted">{t.artist}</span>
+                      <span className="w-[4.75rem] shrink-0">
+                        <Bar value={t.playcount} max={max} />
                       </span>
                     </span>
                   </span>
@@ -470,14 +491,32 @@ function TopTracks({ overall, week, loading }: { overall: any[]; week: any[]; lo
 
 /* --------------------------------------------------------------- артисты */
 
-function Artists({ artists, loading }: { artists: any[]; loading: boolean }) {
+function Artists({
+  overall,
+  week,
+  overallUnavailable,
+  loading,
+}: {
+  overall: MusicArtist[];
+  week: MusicArtist[];
+  overallUnavailable: boolean;
+  loading: boolean;
+}) {
+  const [period, setPeriod] = useState<MusicRange>('all');
+  const artists = period === 'all' ? overall : week;
+
+  useEffect(() => {
+    if (!loading && overallUnavailable) setPeriod('week');
+  }, [loading, overallUnavailable]);
+
   return (
-    <section className="mx-auto w-full max-w-[1240px] px-6 py-12">
-      <div className="mb-6 flex items-end justify-between gap-4 border-b border-[rgba(184,173,158,0.1)] pb-4">
-        <h2 className="font-display text-2xl font-black uppercase tracking-tight text-text">
+    <section className="mx-auto w-full max-w-[77.5rem] px-6 py-12">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[rgba(184,173,158,0.1)] pb-4">
+        <h2 className="flex items-center gap-2.5 font-display text-2xl font-black uppercase tracking-tight text-text">
           Те, кто чаще всех
+          <Crown className="hidden h-4 w-4 text-accent sm:block" strokeWidth={1.5} />
         </h2>
-        <Crown className="hidden h-4 w-4 text-accent sm:block" strokeWidth={1.5} />
+        <PeriodToggle period={period} onChange={setPeriod} layoutId="artist-period-pill" />
       </div>
 
       {loading ? (
@@ -486,6 +525,12 @@ function Artists({ artists, loading }: { artists: any[]; loading: boolean }) {
             <Skeleton key={i} className="aspect-square" />
           ))}
         </div>
+      ) : artists.length === 0 ? (
+        <p className="py-8 font-mono text-[0.6875rem] text-text-muted">
+          {period === 'all' && overallUnavailable
+            ? 'ListenBrainz ещё не посчитал статистику за всё время — она появится позже.'
+            : 'За неделю пока пусто.'}
+        </p>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
           {artists.slice(0, 6).map((a, i) => (
@@ -501,7 +546,7 @@ function Artists({ artists, loading }: { artists: any[]; loading: boolean }) {
                 <span className="truncate font-body text-sm text-text transition-colors group-hover:text-accent">
                   {a.name}
                 </span>
-                <span className="shrink-0 font-mono text-[10px] text-text-muted">{fmt(a.playcount)}</span>
+                <span className="shrink-0 font-mono text-[0.625rem] text-text-muted">{fmt(a.playcount)}</span>
               </span>
             </a>
           ))}
@@ -514,13 +559,16 @@ function Artists({ artists, loading }: { artists: any[]; loading: boolean }) {
 /* -------------------------------------------------------------- страница */
 
 export default function MusicPage() {
-  const [recent, setRecent] = useState<any[]>([]);
-  const [topTracks, setTopTracks] = useState<any[]>([]);
-  const [topTracksWeek, setTopTracksWeek] = useState<any[]>([]);
-  const [artists, setArtists] = useState<any[]>([]);
+  const [recent, setRecent] = useState<MusicTrack[]>([]);
+  const [topTracks, setTopTracks] = useState<TopTrack[]>([]);
+  const [topTracksWeek, setTopTracksWeek] = useState<TopTrack[]>([]);
+  const [topTracksAllUnavailable, setTopTracksAllUnavailable] = useState(false);
+  const [artists, setArtists] = useState<MusicArtist[]>([]);
+  const [artistsWeek, setArtistsWeek] = useState<MusicArtist[]>([]);
+  const [artistsAllUnavailable, setArtistsAllUnavailable] = useState(false);
   const [loading, setLoading] = useState({ recent: true, tracks: true, artists: true });
-  const nowPlaying = useLastFmStore((state) => state.nowPlaying);
-  const nowKey = nowPlaying ? `${nowPlaying.name}-${artistOf(nowPlaying)}` : '';
+  const nowPlaying = useMusicStore((state) => state.nowPlaying);
+  const nowKey = nowPlaying ? `${nowPlaying.name}-${nowPlaying.artist}` : '';
   const mounted = useRef(true);
   const firstHistoryRun = useRef(true);
 
@@ -531,10 +579,10 @@ export default function MusicPage() {
     const force = !firstHistoryRun.current;
     firstHistoryRun.current = false;
 
-    lastfm<any>('method=user.getrecenttracks&limit=12', { force })
+    musicClient.recent(12, { force })
       .then((d) => {
         if (!mounted.current || !d) return;
-        setRecent(asList(d?.recenttracks?.track));
+        setRecent(d.tracks ?? []);
       })
       .catch(() => {})
       .finally(() => mounted.current && setLoading((s) => ({ ...s, recent: false })));
@@ -546,15 +594,19 @@ export default function MusicPage() {
   useEffect(() => {
     let alive = true;
     Promise.all([
-      lastfm<any>('method=user.gettoptracks&limit=8&period=overall'),
-      lastfm<any>('method=user.gettoptracks&limit=8&period=7day'),
-      lastfm<any>('method=user.gettopartists&limit=6&period=overall'),
+      musicClient.topTracks('all', 8),
+      musicClient.topTracks('week', 8),
+      musicClient.topArtists('all', 6),
+      musicClient.topArtists('week', 6),
     ])
-      .then(([tracks, weekTracks, topArtists]) => {
+      .then(([tracks, weekTracks, topArtists, weekArtists]) => {
         if (!alive) return;
-        setTopTracks(asList(tracks?.toptracks?.track));
-        setTopTracksWeek(asList(weekTracks?.toptracks?.track));
-        setArtists(asList(topArtists?.topartists?.artist));
+        setTopTracks(tracks?.tracks ?? []);
+        setTopTracksWeek(weekTracks?.tracks ?? []);
+        setTopTracksAllUnavailable(Boolean(tracks?.unavailable));
+        setArtists(topArtists?.artists ?? []);
+        setArtistsWeek(weekArtists?.artists ?? []);
+        setArtistsAllUnavailable(Boolean(topArtists?.unavailable));
       })
       .catch(() => {})
       .finally(() => alive && setLoading({ recent: false, tracks: false, artists: false }));
@@ -567,16 +619,26 @@ export default function MusicPage() {
     <main className="relative min-h-screen w-full bg-bg">
       <Hero recent={recent} />
 
-      <TopTracks overall={topTracks} week={topTracksWeek} loading={loading.tracks} />
-      <Artists artists={artists} loading={loading.artists} />
+      <TopTracks
+        overall={topTracks}
+        week={topTracksWeek}
+        overallUnavailable={topTracksAllUnavailable}
+        loading={loading.tracks}
+      />
+      <Artists
+        overall={artists}
+        week={artistsWeek}
+        overallUnavailable={artistsAllUnavailable}
+        loading={loading.artists}
+      />
 
-      <footer className="mx-auto flex w-full max-w-[1240px] flex-wrap items-center justify-between gap-3 border-t border-[rgba(184,173,158,0.1)] px-6 py-8 font-mono text-[9px] uppercase tracking-[0.2em] text-text-muted">
+      <footer className="mx-auto flex w-full max-w-[77.5rem] flex-wrap items-center justify-between gap-3 border-t border-[rgba(184,173,158,0.1)] px-6 py-8 font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-text-muted">
         <span className="inline-flex items-center gap-2">
           <Headphones className="h-3 w-3" strokeWidth={1.5} />
-          sh20fk · last.fm
+          sh20fk · listenbrainz
         </span>
         <a
-          href="https://www.last.fm/user/SH20FK"
+          href={MUSIC_PROFILE_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 transition-colors hover:text-accent"

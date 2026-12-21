@@ -10,12 +10,6 @@ export const dynamic = 'force-dynamic';
  * (169.254.169.254 и прочий SSRF), поэтому ходим строго по белому списку.
  */
 const ALLOWED_HOSTS = new Set([
-  'lastfm.freetls.fastly.net',
-  'lastfm-img.freetls.fastly.net',
-  'lastfm-img2.akamaized.net',
-  'lastfm-img3.akamaized.net',
-  'images.last.fm',
-  'assets.last.fm',
   'i.scdn.co',
   'images.genius.com',
   'cdn-images.deezer.com',

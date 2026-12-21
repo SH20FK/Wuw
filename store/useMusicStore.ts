@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { MusicTrack } from '@/lib/music';
 
 const ACCENT_KEY = 'SH20FK_accent';
 
@@ -11,17 +12,17 @@ function readStoredAccent(): string {
   }
 }
 
-interface LastFmState {
+interface MusicState {
   grainIntensity: number;
   grainSpeed: number;
   setGrain: (intensity: number, speed: number) => void;
-  nowPlaying: any | null;
-  setNowPlaying: (track: any | null) => void;
+  nowPlaying: MusicTrack | null;
+  setNowPlaying: (track: MusicTrack | null) => void;
   accentColor: string;
   setAccentColor: (color: string) => void;
 }
 
-const useLastFmStore = create<LastFmState>((set) => ({
+const useMusicStore = create<MusicState>((set) => ({
   grainIntensity: 0.035,
   grainSpeed: 1.0,
   setGrain: (intensity, speed) => set({ grainIntensity: intensity, grainSpeed: speed }),
@@ -40,4 +41,4 @@ const useLastFmStore = create<LastFmState>((set) => ({
   },
 }));
 
-export default useLastFmStore;
+export default useMusicStore;

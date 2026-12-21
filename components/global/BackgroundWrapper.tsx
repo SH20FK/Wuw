@@ -1,5 +1,5 @@
 'use client';
-import useLastFmStore from '@/store/useLastFmStore';
+import useMusicStore from '@/store/useMusicStore';
 
 /**
  * Ambient film-grain layer.
@@ -8,8 +8,8 @@ import useLastFmStore from '@/store/useLastFmStore';
  * so the background costs nothing while the page is idle.
  */
 export function BackgroundWrapper() {
-  const grainIntensity = useLastFmStore((state) => state.grainIntensity);
-  const grainSpeed = useLastFmStore((state) => state.grainSpeed);
+  const grainIntensity = useMusicStore((state) => state.grainIntensity);
+  const grainSpeed = useMusicStore((state) => state.grainSpeed);
 
   return (
     <div

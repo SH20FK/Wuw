@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Портфолио SH20FK. Next.js 14 (App Router) + Tailwind + framer-motion, тёмная тема,
-акцентный цвет берётся из обложки текущего трека Last.fm и живёт в `useLastFmStore`.
+акцентный цвет берётся из обложки текущего трека ListenBrainz и живёт в `useMusicStore`.
 
 ## Дизайн — что не делать
 
@@ -17,27 +17,37 @@
 - Не плодить рамки и карточки: разделители — волосяные линии, иерархия —
   типографикой, акцент — цветом.
 
-## Данные Last.fm
+## Данные прослушиваний (ListenBrainz)
 
-- Всё берём из `/api/lastfm` (`method=...`), клиент не ходит в Last.fm напрямую.
-- **Никаких хардкод-обложек.** Заглушки Last.fm (звёздочка, `default_image`,
-  `lastfm_avatar`) отсекаются в `isMissingOrPlaceholderCover` на сервере и в
-  `getTrackImage` / `isPlaceholderCover` на клиенте. Нет картинки — рисуем
-  монограмму, а не подставляем чужой URL.
-- Обложки треков: Last.fm → iTunes → Deezer → MusicBrainz, с кэшем в процессе.
-- Фото артистов: у Last.fm их почти нет, тянем из Deezer (`fetchDeezerArtistImage`,
+- Источник — ListenBrainz (`api.listenbrainz.org`), пользователь `LISTENBRAINZ_USER`
+  (по умолчанию `SH20FK`), токен `LISTENBRAINZ_TOKEN` не обязателен для публичных
+  данных. Last.fm API платный — его в проекте нет.
+- Всё берём из `/api/music` (`section=now|recent|top-tracks|top-artists|stats`),
+  клиент не ходит в ListenBrainz напрямую. Типы — в `lib/music.ts`, клиентский
+  кэш — `lib/music-client.ts` (`musicClient`), стор — `store/useMusicStore.ts`.
+- **Никаких хардкод-обложек.** Обложка трека: Cover Art Archive по `caa_id` /
+  `release_mbid` из маппинга ListenBrainz → iTunes → Deezer → MusicBrainz (фолбэк
+  по «артист + трек»), всё с кэшем в процессе (`coverCache`). Нет картинки —
+  рисуем монограмму (`getTrackImage` / `getArtistImage` в `lib/utils.ts`).
+- Фото артистов: у ListenBrainz их почти нет, тянем из Deezer (`fetchDeezerArtistImage`,
   500×500), кэш тоже в памяти процесса.
-- Обогащение делается для `getrecenttracks`, `gettoptracks`, `getweeklytrackchart`
-  и `gettopartists` — новые методы без этого будут отдавать пустышки.
+- Дубли прослушиваний (импорт из Last.fm + Pano Scrobbler) склеиваются в
+  `dedupeListens` по `listened_at + артист + трек`.
+- Топы: «неделя» считается по сырым прослушиваниям за 7 дней (общий кэш
+  `getWeekListens`, ~3 мин); «всё время» — из `/1/stats/user/{user}/...`. Пока
+  ListenBrainz не посчитал статистику аккаунта, stats-эндпоинты отвечают `204` —
+  тогда API отдаёт `unavailable: true`, а `/music` показывает неделю и честную
+  заглушку вместо пустого топа. Когда статистика появится — топ за всё время
+  включится сам.
 
 ## Кэш
 
-- Маршрут `/api/lastfm` объявлен `force-dynamic`, поэтому штатный data-cache у
+- Маршрут `/api/music` объявлен `force-dynamic`, поэтому штатный data-cache у
   `fetch` там не работает. Вместо него — кэш ответов в памяти процесса
-  (`responseCache` в `app/api/lastfm/route.ts`) с TTL по методу: история 10 с,
-  топы 5 мин, неделя и `getinfo` 10–30 мин. Заголовок `X-Lastfm-Cache` показывает
+  (`responseCache` в `app/api/music/route.ts`) с TTL по секции: `now` 8 с,
+  `recent` 15 с, топы 5–10 мин, `stats` 60 с. Заголовок `X-Music-Cache` показывает
   hit/miss, ошибки не кэшируются, параллельные одинаковые запросы склеиваются.
-- На клиенте — `lib/lastfm-client.ts` (`lastfm()`): TTL + in-flight dedupe, чтобы
+- На клиенте — `lib/music-client.ts` (`musicClient`): TTL + in-flight dedupe, чтобы
   возврат на `/music` по клиентской навигации не ждал сеть. Смена трека
   запрашивает историю мимо кэша (`{ force: true }`).
 - Обложки и фото артистов кэшируются отдельно и дольше (6 ч) — см. `coverCache`

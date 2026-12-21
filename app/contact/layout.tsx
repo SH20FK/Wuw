@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Контакты',
   description:
-    'Написать SH20FK: форма на сайте, Telegram @Door0S, GitHub, Last.fm и Steam. Отвечаю в течение дня.',
+    'Написать SH20FK: форма на сайте, Telegram @Door0S, GitHub, ListenBrainz и Steam. Отвечаю в течение дня.',
   alternates: { canonical: '/contact' },
   openGraph: {
     type: 'website',

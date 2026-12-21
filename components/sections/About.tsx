@@ -31,7 +31,7 @@ export function About() {
 
   return (
     <section id="about" className="relative w-full border-t border-[rgba(184,173,158,0.08)] py-[clamp(5rem,10vw,9rem)] overflow-hidden">
-      <div className="mx-auto w-full max-w-[1200px] px-6">
+      <div className="mx-auto w-full max-w-[75rem] px-6">
         <SectionLabel>/ ABOUT</SectionLabel>
 
         {/* Statement — the name takes the full measure instead of hiding in a card */}
@@ -47,10 +47,10 @@ export function About() {
 
           <motion.div {...reveal(1)} className="lg:col-span-4 flex flex-col gap-2.5 lg:pb-2">
             <span className="font-mono text-sm text-accent">@SH20FK</span>
-            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-text-muted">
+            <span className="font-mono text-[0.625rem] uppercase tracking-[0.22em] text-text-muted">
               Frontend Developer
             </span>
-            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-text-muted">
+            <span className="font-mono text-[0.625rem] uppercase tracking-[0.22em] text-text-muted">
               Челябинск · Россия
             </span>
           </motion.div>
@@ -75,7 +75,7 @@ export function About() {
         </div>
       </div>
 
-      <div className="mx-auto w-full max-w-[1200px] px-6 mt-3">
+      <div className="mx-auto w-full max-w-[75rem] px-6 mt-3">
         {/* Bento — 7/5 then 5/4/3, no empty cells */}
         <div className="grid grid-cols-12 gap-x-3 gap-y-8 lg:gap-3">
           {/* Bio — open editorial text on phones, card on desktop */}
@@ -83,7 +83,7 @@ export function About() {
             {...reveal(2)}
             className="col-span-12 lg:col-span-7 flex flex-col justify-between gap-8 lg:gap-10 lg:rounded-2xl lg:border lg:border-[rgba(184,173,158,0.08)] lg:bg-surface/40 lg:p-8"
           >
-            <p className="font-body text-[17px] sm:text-lg lg:text-xl text-text-dim leading-relaxed max-w-[54ch]">
+            <p className="font-body text-[1.0625rem] sm:text-lg lg:text-xl text-text-dim leading-relaxed max-w-[54ch]">
               Привет, я Александр. Создаю сайты, приложения и игровые моды. Люблю, когда всё двигается плавно и с
               анимашками: интерфейс должен отзываться на курсор, скролл и клавиши, а не просто лежать на экране.
             </p>
@@ -102,12 +102,12 @@ export function About() {
             {...reveal(3)}
             className="col-span-7 lg:col-span-5 rounded-2xl border border-accent/25 bg-accent/[0.06] p-5 sm:p-6 lg:p-8 flex flex-col justify-between gap-6 lg:gap-10"
           >
-            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-accent">Статус</span>
+            <span className="font-mono text-[0.625rem] uppercase tracking-[0.22em] text-accent">Статус</span>
             <div>
               <div className="font-display font-black uppercase text-text leading-none text-[clamp(1.5rem,3.4vw,2.75rem)]">
                 Доступен
               </div>
-              <div className="mt-3 lg:mt-4 flex items-start gap-2.5 font-mono text-[11px] lg:text-xs text-text-dim">
+              <div className="mt-3 lg:mt-4 flex items-start gap-2.5 font-mono text-[0.6875rem] lg:text-xs text-text-dim">
                 <span className="relative flex h-2 w-2 shrink-0 mt-1 lg:mt-0.5">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500" />
@@ -122,7 +122,7 @@ export function About() {
             {...reveal(5)}
             className="order-4 lg:order-none col-span-12 lg:col-span-5 border-t border-[rgba(184,173,158,0.08)] pt-8 lg:border lg:rounded-2xl lg:p-8 flex flex-col justify-between gap-5 lg:gap-8"
           >
-            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-text-muted">Вне кода</span>
+            <span className="font-mono text-[0.625rem] uppercase tracking-[0.2em] text-text-muted">Вне кода</span>
             <div className="flex flex-col">
               {INTERESTS.map((item, i) => (
                 <motion.span
@@ -131,7 +131,7 @@ export function About() {
                   transition={{ type: 'spring', stiffness: 300, damping: 24 }}
                   className="font-display font-black uppercase text-text leading-tight py-2 cursor-default transition-colors duration-300 hover:text-accent text-[clamp(1.3rem,4.2vw,1.5rem)]"
                 >
-                  <span className="font-mono text-[10px] text-text-muted mr-3 align-middle">0{i + 1}</span>
+                  <span className="font-mono text-[0.625rem] text-text-muted mr-3 align-middle">0{i + 1}</span>
                   {item}
                 </motion.span>
               ))}
@@ -141,7 +141,7 @@ export function About() {
           {/* Material plate — sits beside the status card on phones */}
           <motion.div
             {...reveal(6)}
-            className="order-3 lg:order-none col-span-5 lg:col-span-7 relative overflow-hidden rounded-2xl border border-[rgba(184,173,158,0.08)] min-h-[150px] lg:min-h-[180px]"
+            className="order-3 lg:order-none col-span-5 lg:col-span-7 relative overflow-hidden rounded-2xl border border-[rgba(184,173,158,0.08)] min-h-[9.375rem] lg:min-h-[11.25rem]"
           >
             <div
               className="absolute inset-0 opacity-40"
@@ -149,10 +149,10 @@ export function About() {
             />
             <ChelyabinskMark className="pointer-events-none absolute -right-2 bottom-0 hidden h-[118%] w-auto text-accent sm:block lg:right-2" />
             <div className="relative z-10 h-full p-4 sm:p-5 lg:p-6 flex flex-col justify-between gap-5 lg:gap-8">
-              <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-text-muted">Координаты</span>
+              <span className="font-mono text-[0.5625rem] sm:text-[0.625rem] uppercase tracking-[0.2em] text-text-muted">Координаты</span>
               <div className="flex flex-col gap-1">
-                <span className="font-mono text-[11px] lg:text-xs text-text">55.16° N</span>
-                <span className="font-mono text-[11px] lg:text-xs text-text">61.43° E</span>
+                <span className="font-mono text-[0.6875rem] lg:text-xs text-text">55.16° N</span>
+                <span className="font-mono text-[0.6875rem] lg:text-xs text-text">61.43° E</span>
               </div>
             </div>
           </motion.div>

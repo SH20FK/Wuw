@@ -56,7 +56,7 @@ export default function WorkPage() {
               </div>
 
               <div className="mt-5 flex flex-wrap items-center gap-4">
-                <span className="font-mono text-[10px] text-text-muted uppercase tracking-wider">
+                <span className="font-mono text-[0.625rem] text-text-muted uppercase tracking-wider">
                   {project.year} &nbsp;·&nbsp; {project.type}
                 </span>
                 <div className="flex flex-wrap gap-1.5">
@@ -82,7 +82,7 @@ export default function WorkPage() {
                 href="/contact"
                 className="inline-block focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-accent rounded-sm"
               >
-                <div className="flex items-center gap-2.5 font-mono text-[10px] sm:text-xs text-text-muted mb-4 uppercase tracking-widest">
+                <div className="flex items-center gap-2.5 font-mono text-[0.625rem] sm:text-xs text-text-muted mb-4 uppercase tracking-widest">
                   <span className="relative flex h-2 w-2">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500" />

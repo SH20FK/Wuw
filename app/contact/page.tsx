@@ -1,8 +1,8 @@
 ﻿'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
-import { SiTelegram, SiGithub, SiLastdotfm, SiSteam } from 'react-icons/si';
+import { ArrowUpRight, Radio } from 'lucide-react';
+import { SiTelegram, SiGithub, SiSteam } from 'react-icons/si';
 import type { IconType } from 'react-icons';
 import { SectionLabel } from '@/components/ui/SectionLabel';
 import { Turnstile } from '@marsidev/react-turnstile';
@@ -10,7 +10,7 @@ import { Turnstile } from '@marsidev/react-turnstile';
 const CHANNELS: { label: string; handle: string; href: string; Icon: IconType }[] = [
   { label: 'Telegram', handle: '@Door0S', href: 'https://t.me/Door0S', Icon: SiTelegram },
   { label: 'GitHub', handle: 'SH20FK', href: 'https://github.com/SH20FK', Icon: SiGithub },
-  { label: 'Last.fm', handle: 'SH20FK', href: 'https://www.last.fm/user/SH20FK', Icon: SiLastdotfm },
+  { label: 'ListenBrainz', handle: 'SH20FK', href: 'https://listenbrainz.org/user/SH20FK/', Icon: Radio as unknown as IconType },
   { label: 'Steam', handle: 'SH20FK', href: 'https://steamcommunity.com/search/users/#text=SH20FK', Icon: SiSteam },
 ];
 
@@ -288,8 +288,8 @@ export default function ContactPage() {
           }}
           className="mt-10 border-t border-[rgba(184,173,158,0.16)]"
         >
-          <label className="group grid gap-2 border-b border-[rgba(184,173,158,0.16)] py-5 sm:grid-cols-[120px_1fr] sm:items-baseline">
-            <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-text-muted transition-colors group-focus-within:text-accent">
+          <label className="group grid gap-2 border-b border-[rgba(184,173,158,0.16)] py-5 sm:grid-cols-[7.5rem_1fr] sm:items-baseline">
+            <span className="font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-text-muted transition-colors group-focus-within:text-accent">
               Имя
             </span>
             <input
@@ -302,8 +302,8 @@ export default function ContactPage() {
             />
           </label>
 
-          <label className="group grid gap-2 border-b border-[rgba(184,173,158,0.16)] py-5 sm:grid-cols-[120px_1fr] sm:items-baseline">
-            <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-text-muted transition-colors group-focus-within:text-accent">
+          <label className="group grid gap-2 border-b border-[rgba(184,173,158,0.16)] py-5 sm:grid-cols-[7.5rem_1fr] sm:items-baseline">
+            <span className="font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-text-muted transition-colors group-focus-within:text-accent">
               Email
             </span>
             <input
@@ -316,8 +316,8 @@ export default function ContactPage() {
             />
           </label>
 
-          <label className="group grid gap-2 border-b border-[rgba(184,173,158,0.16)] py-5 sm:grid-cols-[120px_1fr] sm:items-baseline">
-            <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-text-muted transition-colors group-focus-within:text-accent">
+          <label className="group grid gap-2 border-b border-[rgba(184,173,158,0.16)] py-5 sm:grid-cols-[7.5rem_1fr] sm:items-baseline">
+            <span className="font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-text-muted transition-colors group-focus-within:text-accent">
               Задача
             </span>
             <textarea
@@ -383,7 +383,7 @@ export default function ContactPage() {
             <p
               role="status"
               aria-live="polite"
-              className={`font-mono text-[10px] leading-relaxed ${
+              className={`font-mono text-[0.625rem] leading-relaxed ${
                 status === 'error'
                   ? 'text-[#E0876A]'
                   : status === 'success'
@@ -407,12 +407,12 @@ export default function ContactPage() {
                 referrerPolicy="no-referrer"
                 className="group flex items-center gap-2.5"
               >
-                <channel.Icon aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-text-dim transition-colors group-hover:text-accent" />
+                <channel.Icon aria-hidden="true" className="h-[1.125rem] w-[1.125rem] shrink-0 text-text-dim transition-colors group-hover:text-accent" />
                 <span className="flex min-w-0 flex-col">
                   <span className="font-display text-lg font-black uppercase leading-none tracking-tight text-text transition-colors group-hover:text-accent">
                     {channel.label}
                   </span>
-                  <span className="mt-1 font-mono text-[9px] text-text-muted">{channel.handle}</span>
+                  <span className="mt-1 font-mono text-[0.5625rem] text-text-muted">{channel.handle}</span>
                 </span>
                 <ArrowUpRight
                   className="ml-auto h-3.5 w-3.5 shrink-0 text-text-muted transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"

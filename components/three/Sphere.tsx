@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
-import useLastFmStore from '@/store/useLastFmStore';
+import useMusicStore from '@/store/useMusicStore';
 
 const BRAND = '#D97757';
 const RADIUS = 1.7;
@@ -125,9 +125,9 @@ export function Sphere() {
   // Single source of truth: the accent the whole site already uses. It is
   // persisted between pages, so the sphere never flashes back to the brand
   // colour when a cover is missing.
-  const accentColor = useLastFmStore((state) => state.accentColor);
-  const isPlaying = useLastFmStore((state) => state.nowPlaying?.['@attr']?.nowplaying === 'true');
-  const trackUrl = useLastFmStore((state) => state.nowPlaying?.url);
+  const accentColor = useMusicStore((state) => state.accentColor);
+  const isPlaying = useMusicStore((state) => state.nowPlaying?.isPlaying === true);
+  const trackUrl = useMusicStore((state) => state.nowPlaying?.url);
 
   const accent = useMemo(() => {
     const c = new THREE.Color(accentColor || BRAND);

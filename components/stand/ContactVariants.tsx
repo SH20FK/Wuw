@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Check, Copy, Send } from 'lucide-react';
-import { SiTelegram, SiGithub, SiLastdotfm, SiSteam } from 'react-icons/si';
+import { ArrowUpRight, Check, Copy, Radio, Send } from 'lucide-react';
+import { SiTelegram, SiGithub, SiSteam } from 'react-icons/si';
 import type { IconType } from 'react-icons';
 import { ChelyabinskMark } from '@/components/ui/ChelyabinskMark';
 
@@ -19,7 +19,7 @@ type Channel = {
 const CHANNELS: Channel[] = [
   { label: 'Telegram', handle: '@Door0S', href: TG, Icon: SiTelegram },
   { label: 'GitHub', handle: 'SH20FK', href: 'https://github.com/SH20FK', Icon: SiGithub },
-  { label: 'Last.fm', handle: 'SH20FK', href: 'https://www.last.fm/user/SH20FK', Icon: SiLastdotfm },
+  { label: 'ListenBrainz', handle: 'SH20FK', href: 'https://listenbrainz.org/user/SH20FK/', Icon: Radio as unknown as IconType },
   { label: 'Steam', handle: 'SH20FK', href: 'https://steamcommunity.com/search/users/#text=SH20FK', Icon: SiSteam },
 ];
 
@@ -84,7 +84,7 @@ function submitLabel(status: FormStatus, idle: string) {
 function ErrorLine({ error }: { error: string }) {
   if (!error) return null;
   return (
-    <p role="alert" className="font-mono text-[10px] leading-relaxed text-[#E0876A]">
+    <p role="alert" className="font-mono text-[0.625rem] leading-relaxed text-[#E0876A]">
       {error}
     </p>
   );
@@ -133,12 +133,12 @@ function V1Router() {
     <div className="w-full">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-2">
-          <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-text-muted">Контакты</span>
+          <span className="font-mono text-[0.625rem] uppercase tracking-[0.22em] text-text-muted">Контакты</span>
           <h3 className="font-display text-[clamp(1.8rem,4vw,2.8rem)] font-black uppercase leading-none tracking-tight text-text">
             С чем пришёл?
           </h3>
         </div>
-        <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-muted">Отвечаю в течение дня</span>
+        <span className="font-mono text-[0.5625rem] uppercase tracking-[0.18em] text-text-muted">Отвечаю в течение дня</span>
       </div>
 
       <div role="tablist" aria-label="Тема обращения" className="mt-6 flex flex-wrap gap-2">
@@ -164,7 +164,7 @@ function V1Router() {
               >
                 {item.label}
               </span>
-              <span className="font-mono text-[9px] leading-none text-text-muted">{item.hint}</span>
+              <span className="font-mono text-[0.5625rem] leading-none text-text-muted">{item.hint}</span>
             </button>
           );
         })}
@@ -173,13 +173,13 @@ function V1Router() {
       <div className="mt-6 grid border border-[rgba(184,173,158,0.16)] md:grid-cols-[1fr_260px]">
         <form onSubmit={form.submit} className="flex flex-col gap-5 p-5 sm:p-7">
           <div className="flex items-center justify-between gap-4">
-            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-text-muted">{current.subject}</span>
-            <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-text-muted">Письмо</span>
+            <span className="font-mono text-[0.625rem] uppercase tracking-[0.2em] text-text-muted">{current.subject}</span>
+            <span className="font-mono text-[0.5625rem] uppercase tracking-[0.16em] text-text-muted">Письмо</span>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="flex flex-col gap-2">
-              <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-muted">Имя</span>
+              <span className="font-mono text-[0.5625rem] uppercase tracking-[0.18em] text-text-muted">Имя</span>
               <input
                 value={form.values.name}
                 onChange={form.update('name')}
@@ -188,7 +188,7 @@ function V1Router() {
               />
             </label>
             <label className="flex flex-col gap-2">
-              <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-muted">Email</span>
+              <span className="font-mono text-[0.5625rem] uppercase tracking-[0.18em] text-text-muted">Email</span>
               <input
                 type="email"
                 value={form.values.email}
@@ -200,7 +200,7 @@ function V1Router() {
           </div>
 
           <label className="flex flex-col gap-2">
-            <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-muted">Сообщение</span>
+            <span className="font-mono text-[0.5625rem] uppercase tracking-[0.18em] text-text-muted">Сообщение</span>
             <textarea
               rows={4}
               value={form.values.message}
@@ -214,7 +214,7 @@ function V1Router() {
             <button
               type="submit"
               disabled={form.status === 'sending' || form.status === 'sent'}
-              className="group flex h-11 items-center gap-3 bg-accent px-5 font-mono text-[10px] uppercase tracking-[0.18em] text-bg transition-opacity disabled:opacity-70"
+              className="group flex h-11 items-center gap-3 bg-accent px-5 font-mono text-[0.625rem] uppercase tracking-[0.18em] text-bg transition-opacity disabled:opacity-70"
             >
               {submitLabel(form.status, 'Отправить')}
               <Send className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" strokeWidth={1.5} />
@@ -224,7 +224,7 @@ function V1Router() {
         </form>
 
         <aside className="flex flex-col border-t border-[rgba(184,173,158,0.16)] p-5 md:border-l md:border-t-0">
-          <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-text-muted">Напрямую</span>
+          <span className="font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-text-muted">Напрямую</span>
           <a
             href={`mailto:${EMAIL}`}
             className="mt-3 inline-flex items-start gap-2 font-mono text-[12px] leading-relaxed text-text transition-colors hover:text-accent"
@@ -240,7 +240,7 @@ function V1Router() {
                 href={channel.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-center gap-2.5 border-b border-[rgba(184,173,158,0.12)] py-2.5 font-mono text-[10px] text-text-dim transition-colors hover:text-accent"
+                className="group flex items-center gap-2.5 border-b border-[rgba(184,173,158,0.12)] py-2.5 font-mono text-[0.625rem] text-text-dim transition-colors hover:text-accent"
               >
                 <channel.Icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                 <span className="text-text">{channel.label}</span>
@@ -251,7 +251,7 @@ function V1Router() {
             ))}
           </div>
 
-          <p className="mt-auto pt-5 font-mono text-[9px] leading-relaxed text-text-muted">
+          <p className="mt-auto pt-5 font-mono text-[0.5625rem] leading-relaxed text-text-muted">
             Telegram — самый быстрый способ.
           </p>
         </aside>
@@ -270,7 +270,7 @@ function V2Split() {
     <div className="grid w-full gap-10 md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] md:gap-14">
       <aside className="flex flex-col gap-7 md:sticky md:top-24 md:self-start">
         <div className="flex flex-col gap-3">
-          <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-text-muted">Связь</span>
+          <span className="font-mono text-[0.625rem] uppercase tracking-[0.22em] text-text-muted">Связь</span>
           <h3 className="font-display text-[clamp(1.9rem,4.2vw,3rem)] font-black uppercase leading-[0.94] tracking-tight text-text">
             Открыт
             <br />к проектам
@@ -281,7 +281,7 @@ function V2Split() {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-text-muted">Почта</span>
+          <span className="font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-text-muted">Почта</span>
           <a
             href={`mailto:${EMAIL}`}
             className="group inline-flex items-baseline gap-2 font-display text-lg font-black tracking-tight text-text transition-colors hover:text-accent"
@@ -308,13 +308,13 @@ function V2Split() {
                 <span className="font-display text-xs font-black uppercase tracking-tight text-text transition-colors group-hover:text-accent">
                   {channel.label}
                 </span>
-                <span className="font-mono text-[9px] text-text-muted">{channel.handle}</span>
+                <span className="font-mono text-[0.5625rem] text-text-muted">{channel.handle}</span>
               </span>
             </a>
           ))}
         </div>
 
-        <div className="flex items-center gap-2.5 border-t border-[rgba(184,173,158,0.14)] pt-5 font-mono text-[9px] uppercase tracking-[0.18em] text-text-muted">
+        <div className="flex items-center gap-2.5 border-t border-[rgba(184,173,158,0.14)] pt-5 font-mono text-[0.5625rem] uppercase tracking-[0.18em] text-text-muted">
           <span className="relative flex h-2 w-2">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-70" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-green-500" />
@@ -326,11 +326,11 @@ function V2Split() {
       <form onSubmit={form.submit} className="flex flex-col gap-6">
         <div className="flex items-end justify-between gap-4 border-b border-[rgba(184,173,158,0.14)] pb-4">
           <h4 className="font-display text-2xl font-black uppercase leading-none tracking-tight text-text">Написать</h4>
-          <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-muted">Без посредников</span>
+          <span className="font-mono text-[0.5625rem] uppercase tracking-[0.18em] text-text-muted">Без посредников</span>
         </div>
 
         <label className="flex flex-col gap-2">
-          <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-text-muted">Имя</span>
+          <span className="font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-text-muted">Имя</span>
           <input
             value={form.values.name}
             onChange={form.update('name')}
@@ -340,7 +340,7 @@ function V2Split() {
         </label>
 
         <label className="flex flex-col gap-2">
-          <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-text-muted">Email</span>
+          <span className="font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-text-muted">Email</span>
           <input
             type="email"
             value={form.values.email}
@@ -351,7 +351,7 @@ function V2Split() {
         </label>
 
         <label className="flex flex-col gap-2">
-          <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-text-muted">Задача</span>
+          <span className="font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-text-muted">Задача</span>
           <textarea
             rows={5}
             value={form.values.message}
@@ -365,7 +365,7 @@ function V2Split() {
           <button
             type="submit"
             disabled={form.status === 'sending' || form.status === 'sent'}
-            className="group flex h-12 items-center gap-6 bg-accent px-5 font-mono text-[10px] uppercase tracking-[0.18em] text-bg transition-opacity disabled:opacity-70"
+            className="group flex h-12 items-center gap-6 bg-accent px-5 font-mono text-[0.625rem] uppercase tracking-[0.18em] text-bg transition-opacity disabled:opacity-70"
           >
             {submitLabel(form.status, 'Отправить сообщение')}
             <Send className="h-4 w-4 transition-transform group-hover:translate-x-1" strokeWidth={1.5} />
@@ -373,7 +373,7 @@ function V2Split() {
           <ErrorLine error={form.error} />
         </div>
 
-        <p className="font-mono text-[9px] leading-relaxed text-text-muted">
+        <p className="font-mono text-[0.5625rem] leading-relaxed text-text-muted">
           Или сразу в{' '}
           <a href={TG} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
             Telegram
@@ -392,7 +392,7 @@ function V3Editorial() {
 
   return (
     <div className="w-full">
-      <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-text-muted">Написать</span>
+      <span className="font-mono text-[0.625rem] uppercase tracking-[0.22em] text-text-muted">Написать</span>
       <h3 className="mt-4 max-w-[18ch] font-display text-[clamp(2.2rem,6vw,4.4rem)] font-black uppercase leading-[0.92] tracking-tight text-text">
         Расскажи, что собираем.
       </h3>
@@ -401,8 +401,8 @@ function V3Editorial() {
       </p>
 
       <form onSubmit={form.submit} className="mt-9 border-t border-[rgba(184,173,158,0.16)]">
-        <label className="group grid gap-2 border-b border-[rgba(184,173,158,0.16)] py-5 sm:grid-cols-[120px_1fr] sm:items-baseline">
-          <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-text-muted transition-colors group-focus-within:text-accent">
+        <label className="group grid gap-2 border-b border-[rgba(184,173,158,0.16)] py-5 sm:grid-cols-[7.5rem_1fr] sm:items-baseline">
+          <span className="font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-text-muted transition-colors group-focus-within:text-accent">
             Имя
           </span>
           <input
@@ -413,8 +413,8 @@ function V3Editorial() {
           />
         </label>
 
-        <label className="group grid gap-2 border-b border-[rgba(184,173,158,0.16)] py-5 sm:grid-cols-[120px_1fr] sm:items-baseline">
-          <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-text-muted transition-colors group-focus-within:text-accent">
+        <label className="group grid gap-2 border-b border-[rgba(184,173,158,0.16)] py-5 sm:grid-cols-[7.5rem_1fr] sm:items-baseline">
+          <span className="font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-text-muted transition-colors group-focus-within:text-accent">
             Email
           </span>
           <input
@@ -426,8 +426,8 @@ function V3Editorial() {
           />
         </label>
 
-        <label className="group grid gap-2 border-b border-[rgba(184,173,158,0.16)] py-5 sm:grid-cols-[120px_1fr] sm:items-baseline">
-          <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-text-muted transition-colors group-focus-within:text-accent">
+        <label className="group grid gap-2 border-b border-[rgba(184,173,158,0.16)] py-5 sm:grid-cols-[7.5rem_1fr] sm:items-baseline">
+          <span className="font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-text-muted transition-colors group-focus-within:text-accent">
             Задача
           </span>
           <textarea
@@ -464,12 +464,12 @@ function V3Editorial() {
               rel="noopener noreferrer"
               className="group flex items-center gap-2.5"
             >
-              <channel.Icon aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-text-dim transition-colors group-hover:text-accent" />
+              <channel.Icon aria-hidden="true" className="h-[1.125rem] w-[1.125rem] shrink-0 text-text-dim transition-colors group-hover:text-accent" />
               <span className="flex min-w-0 flex-col">
                 <span className="font-display text-lg font-black uppercase leading-none tracking-tight text-text transition-colors group-hover:text-accent">
                   {channel.label}
                 </span>
-                <span className="mt-1 font-mono text-[9px] text-text-muted">{channel.handle}</span>
+                <span className="mt-1 font-mono text-[0.5625rem] text-text-muted">{channel.handle}</span>
               </span>
               <ArrowUpRight
                 className="ml-auto h-3.5 w-3.5 shrink-0 text-text-muted transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
@@ -494,7 +494,7 @@ function V4Card() {
         <div className="flex items-start justify-between gap-5 border-b border-dashed border-[rgba(184,173,158,0.2)] pb-5">
           <div className="flex flex-col gap-1">
             <span className="font-brand text-xl font-black uppercase tracking-tight text-text">[SH20FK]</span>
-            <span className="font-mono text-[9px] uppercase tracking-[0.22em] text-text-muted">
+            <span className="font-mono text-[0.5625rem] uppercase tracking-[0.22em] text-text-muted">
               карточка контакта
             </span>
           </div>
@@ -544,7 +544,7 @@ function V4Card() {
               <button
                 type="submit"
                 disabled={form.status === 'sending' || form.status === 'sent'}
-                className="group flex items-center gap-2 border-b border-accent pb-1 font-mono text-[10px] uppercase tracking-[0.18em] text-accent disabled:opacity-70"
+                className="group flex items-center gap-2 border-b border-accent pb-1 font-mono text-[0.625rem] uppercase tracking-[0.18em] text-accent disabled:opacity-70"
               >
                 {submitLabel(form.status, 'Отправить')}
                 <Send className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" strokeWidth={1.5} />
@@ -558,7 +558,7 @@ function V4Card() {
               <span className="font-mono text-[8px] uppercase tracking-[0.22em] text-text-muted">почта</span>
               <a
                 href={`mailto:${EMAIL}`}
-                className="font-mono text-[11px] leading-relaxed text-text transition-colors hover:text-accent"
+                className="font-mono text-[0.6875rem] leading-relaxed text-text transition-colors hover:text-accent"
               >
                 {EMAIL}
               </a>
@@ -571,7 +571,7 @@ function V4Card() {
                   href={channel.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center gap-2 py-1.5 font-mono text-[10px] text-text-dim transition-colors hover:text-accent"
+                  className="group flex items-center gap-2 py-1.5 font-mono text-[0.625rem] text-text-dim transition-colors hover:text-accent"
                 >
                   <channel.Icon aria-hidden="true" className="h-3 w-3 shrink-0" />
                   <span className="text-text transition-colors group-hover:text-accent">{channel.label}</span>
@@ -610,18 +610,18 @@ function V5Index() {
           <h3 className="font-display text-[clamp(1.7rem,4vw,2.5rem)] font-black uppercase leading-none tracking-tight text-text">
             Каналы
           </h3>
-          <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-muted">Выбери любой</span>
+          <span className="font-mono text-[0.5625rem] uppercase tracking-[0.18em] text-text-muted">Выбери любой</span>
         </div>
 
         <div className="group flex items-center gap-3 border-b border-[rgba(184,173,158,0.16)] py-4">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center border border-[rgba(184,173,158,0.16)] text-text-muted">
-            <span className="font-mono text-[11px]">@</span>
+            <span className="font-mono text-[0.6875rem]">@</span>
           </span>
           <a href={`mailto:${EMAIL}`} className="flex min-w-0 flex-1 items-baseline justify-between gap-4">
             <span className="font-display text-lg font-black uppercase tracking-tight text-text transition-colors group-hover:text-accent">
               Почта
             </span>
-            <span className="truncate font-mono text-[10px] text-text-dim">{EMAIL}</span>
+            <span className="truncate font-mono text-[0.625rem] text-text-dim">{EMAIL}</span>
           </a>
           <button
             type="button"
@@ -650,7 +650,7 @@ function V5Index() {
               <span className="font-display text-lg font-black uppercase tracking-tight text-text transition-colors group-hover:text-accent">
                 {channel.label}
               </span>
-              <span className="font-mono text-[10px] text-text-dim">{channel.handle}</span>
+              <span className="font-mono text-[0.625rem] text-text-dim">{channel.handle}</span>
             </a>
             <button
               type="button"
@@ -663,7 +663,7 @@ function V5Index() {
           </div>
         ))}
 
-        <p className="mt-5 font-mono text-[9px] leading-relaxed text-text-muted">
+        <p className="mt-5 font-mono text-[0.5625rem] leading-relaxed text-text-muted">
           Быстрее всего — Telegram. Если нужен формальный след — почта.
         </p>
       </div>
@@ -673,16 +673,16 @@ function V5Index() {
           <h4 className="font-display text-xl font-black uppercase leading-none tracking-tight text-text">
             Или письмом
           </h4>
-          <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-text-muted">Форма</span>
+          <span className="font-mono text-[0.5625rem] uppercase tracking-[0.16em] text-text-muted">Форма</span>
         </div>
 
         <label className="flex flex-col gap-2">
-          <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-muted">Имя</span>
+          <span className="font-mono text-[0.5625rem] uppercase tracking-[0.18em] text-text-muted">Имя</span>
           <input value={form.values.name} onChange={form.update('name')} placeholder="Как тебя зовут" className="v-inp" />
         </label>
 
         <label className="flex flex-col gap-2">
-          <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-muted">Email</span>
+          <span className="font-mono text-[0.5625rem] uppercase tracking-[0.18em] text-text-muted">Email</span>
           <input
             type="email"
             value={form.values.email}
@@ -693,7 +693,7 @@ function V5Index() {
         </label>
 
         <label className="flex flex-col gap-2">
-          <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-muted">Сообщение</span>
+          <span className="font-mono text-[0.5625rem] uppercase tracking-[0.18em] text-text-muted">Сообщение</span>
           <textarea
             rows={4}
             value={form.values.message}
@@ -707,7 +707,7 @@ function V5Index() {
           <button
             type="submit"
             disabled={form.status === 'sending' || form.status === 'sent'}
-            className="group flex h-10 items-center gap-5 bg-accent px-4 font-mono text-[10px] uppercase tracking-[0.18em] text-bg disabled:opacity-70"
+            className="group flex h-10 items-center gap-5 bg-accent px-4 font-mono text-[0.625rem] uppercase tracking-[0.18em] text-bg disabled:opacity-70"
           >
             {submitLabel(form.status, 'Отправить')}
             <Send className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" strokeWidth={1.5} />
@@ -738,15 +738,15 @@ function V6Composer() {
         <span className="h-2 w-2 rounded-full bg-[rgba(184,173,158,0.25)]" />
         <span className="h-2 w-2 rounded-full bg-[rgba(184,173,158,0.25)]" />
         <span className="h-2 w-2 rounded-full bg-[rgba(184,173,158,0.25)]" />
-        <span className="ml-3 font-mono text-[9px] uppercase tracking-[0.2em] text-text-muted">новое сообщение</span>
-        <span className="ml-auto font-mono text-[9px] uppercase tracking-[0.16em] text-text-muted">sh20fk mail</span>
+        <span className="ml-3 font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-text-muted">новое сообщение</span>
+        <span className="ml-auto font-mono text-[0.5625rem] uppercase tracking-[0.16em] text-text-muted">sh20fk mail</span>
       </div>
 
       <div className="grid md:grid-cols-[1fr_220px]">
         <form onSubmit={form.submit} className="flex min-w-0 flex-col">
           <div className="flex items-center gap-3 border-b border-[rgba(184,173,158,0.14)] px-5 py-3">
-            <span className="w-14 shrink-0 font-mono text-[9px] uppercase tracking-[0.16em] text-text-muted">Кому</span>
-            <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-text-dim">{EMAIL}</span>
+            <span className="w-14 shrink-0 font-mono text-[0.5625rem] uppercase tracking-[0.16em] text-text-muted">Кому</span>
+            <span className="min-w-0 flex-1 truncate font-mono text-[0.6875rem] text-text-dim">{EMAIL}</span>
             <button
               type="button"
               onClick={onCopy}
@@ -758,7 +758,7 @@ function V6Composer() {
           </div>
 
           <label className="flex items-center gap-3 border-b border-[rgba(184,173,158,0.14)] px-5 py-2.5">
-            <span className="w-14 shrink-0 font-mono text-[9px] uppercase tracking-[0.16em] text-text-muted">От</span>
+            <span className="w-14 shrink-0 font-mono text-[0.5625rem] uppercase tracking-[0.16em] text-text-muted">От</span>
             <input
               value={form.values.name}
               onChange={form.update('name')}
@@ -768,7 +768,7 @@ function V6Composer() {
           </label>
 
           <label className="flex items-center gap-3 border-b border-[rgba(184,173,158,0.14)] px-5 py-2.5">
-            <span className="w-14 shrink-0 font-mono text-[9px] uppercase tracking-[0.16em] text-text-muted">
+            <span className="w-14 shrink-0 font-mono text-[0.5625rem] uppercase tracking-[0.16em] text-text-muted">
               Обратно
             </span>
             <input
@@ -781,7 +781,7 @@ function V6Composer() {
           </label>
 
           <label className="flex items-center gap-3 border-b border-[rgba(184,173,158,0.14)] px-5 py-2.5">
-            <span className="w-14 shrink-0 font-mono text-[9px] uppercase tracking-[0.16em] text-text-muted">Тема</span>
+            <span className="w-14 shrink-0 font-mono text-[0.5625rem] uppercase tracking-[0.16em] text-text-muted">Тема</span>
             <input
               value={form.values.subject}
               onChange={form.update('subject')}
@@ -802,7 +802,7 @@ function V6Composer() {
             <button
               type="submit"
               disabled={form.status === 'sending' || form.status === 'sent'}
-              className="group flex h-9 items-center gap-3 bg-accent px-4 font-mono text-[10px] uppercase tracking-[0.18em] text-bg disabled:opacity-70"
+              className="group flex h-9 items-center gap-3 bg-accent px-4 font-mono text-[0.625rem] uppercase tracking-[0.18em] text-bg disabled:opacity-70"
             >
               {submitLabel(form.status, 'Отправить')}
               <Send className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" strokeWidth={1.5} />
@@ -812,7 +812,7 @@ function V6Composer() {
         </form>
 
         <aside className="border-t border-[rgba(184,173,158,0.16)] p-4 md:border-l md:border-t-0">
-          <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-text-muted">Быстрые каналы</span>
+          <span className="font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-text-muted">Быстрые каналы</span>
           <div className="mt-2 flex flex-col">
             {CHANNELS.map((channel) => (
               <a
@@ -820,18 +820,18 @@ function V6Composer() {
                 href={channel.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-center gap-2 border-b border-[rgba(184,173,158,0.1)] py-2.5 font-mono text-[10px] text-text-dim transition-colors last:border-b-0 hover:text-accent"
+                className="group flex items-center gap-2 border-b border-[rgba(184,173,158,0.1)] py-2.5 font-mono text-[0.625rem] text-text-dim transition-colors last:border-b-0 hover:text-accent"
               >
                 <channel.Icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                 <span className="text-text transition-colors group-hover:text-accent">{channel.label}</span>
-                <span className="ml-auto text-[9px] text-text-muted">{channel.handle}</span>
+                <span className="ml-auto text-[0.5625rem] text-text-muted">{channel.handle}</span>
               </a>
             ))}
           </div>
 
           <a
             href={`mailto:${EMAIL}`}
-            className="mt-4 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-accent hover:underline"
+            className="mt-4 flex items-center gap-1.5 font-mono text-[0.5625rem] uppercase tracking-[0.14em] text-accent hover:underline"
           >
             {EMAIL}
             <ArrowUpRight className="h-3 w-3" strokeWidth={1.5} />
@@ -849,7 +849,7 @@ function V7MadLibs() {
 
   return (
     <div className="w-full">
-      <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-text-muted">Без анкеты</span>
+      <span className="font-mono text-[0.625rem] uppercase tracking-[0.22em] text-text-muted">Без анкеты</span>
 
       <form onSubmit={form.submit} className="mt-6">
         <p className="max-w-[24ch] font-display text-[clamp(1.8rem,4.2vw,3rem)] font-black uppercase leading-[1.35] tracking-tight text-text sm:max-w-none">
@@ -901,7 +901,7 @@ function V7MadLibs() {
           <ErrorLine error={form.error} />
           <a
             href={`mailto:${EMAIL}`}
-            className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-muted transition-colors hover:text-accent"
+            className="font-mono text-[0.5625rem] uppercase tracking-[0.18em] text-text-muted transition-colors hover:text-accent"
           >
             или просто на {EMAIL}
           </a>
@@ -909,7 +909,7 @@ function V7MadLibs() {
       </form>
 
       <div className="mt-10 flex flex-wrap items-baseline gap-x-7 gap-y-2 border-t border-[rgba(184,173,158,0.16)] pt-5">
-        <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-text-muted">Я ещё тут</span>
+        <span className="font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-text-muted">Я ещё тут</span>
         {CHANNELS.map((channel) => (
           <a
             key={channel.label}
@@ -938,10 +938,10 @@ function V8Terminal() {
           <span className="h-2 w-2 rounded-full bg-[#333]" />
           <span className="h-2 w-2 rounded-full bg-[#333]" />
           <span className="h-2 w-2 rounded-full bg-[#333]" />
-          <span className="ml-2 font-mono text-[9px] uppercase tracking-[0.2em] text-text-muted">contact@sh20fk:~</span>
+          <span className="ml-2 font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-text-muted">contact@sh20fk:~</span>
         </div>
 
-        <div className="flex flex-1 flex-col gap-2.5 p-4 font-mono text-[11px] leading-relaxed">
+        <div className="flex flex-1 flex-col gap-2.5 p-4 font-mono text-[0.6875rem] leading-relaxed">
           <p className="text-text-muted">
             <span className="text-accent">$</span> whoami
           </p>
@@ -986,17 +986,17 @@ function V8Terminal() {
 
       <form onSubmit={form.submit} className="flex flex-col gap-4 border border-[rgba(184,173,158,0.16)] p-5">
         <div className="flex items-center justify-between gap-4">
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-text-muted">mail --new</span>
-          <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-text-muted">stdin</span>
+          <span className="font-mono text-[0.625rem] uppercase tracking-[0.2em] text-text-muted">mail --new</span>
+          <span className="font-mono text-[0.5625rem] uppercase tracking-[0.16em] text-text-muted">stdin</span>
         </div>
 
         <label className="flex flex-col gap-1.5">
-          <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-muted">имя</span>
+          <span className="font-mono text-[0.5625rem] uppercase tracking-[0.18em] text-text-muted">имя</span>
           <input value={form.values.name} onChange={form.update('name')} placeholder="твоё имя" className="v-inp font-mono" />
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-muted">email</span>
+          <span className="font-mono text-[0.5625rem] uppercase tracking-[0.18em] text-text-muted">email</span>
           <input
             type="email"
             value={form.values.email}
@@ -1007,7 +1007,7 @@ function V8Terminal() {
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-muted">сообщение</span>
+          <span className="font-mono text-[0.5625rem] uppercase tracking-[0.18em] text-text-muted">сообщение</span>
           <textarea
             rows={5}
             value={form.values.message}
@@ -1021,7 +1021,7 @@ function V8Terminal() {
           <button
             type="submit"
             disabled={form.status === 'sending' || form.status === 'sent'}
-            className="flex h-10 items-center gap-2 border border-accent px-4 font-mono text-[10px] uppercase tracking-[0.18em] text-accent transition-colors hover:bg-accent hover:text-bg disabled:opacity-70"
+            className="flex h-10 items-center gap-2 border border-accent px-4 font-mono text-[0.625rem] uppercase tracking-[0.18em] text-accent transition-colors hover:bg-accent hover:text-bg disabled:opacity-70"
           >
             {submitLabel(form.status, '[ отправить ]')}
           </button>
@@ -1056,7 +1056,7 @@ function V9Slots() {
       <div className="grid gap-8 md:grid-cols-[1fr_320px] md:gap-12">
         <div className="flex flex-col gap-7">
           <div className="flex flex-col gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-text-muted">Созвон</span>
+            <span className="font-mono text-[0.625rem] uppercase tracking-[0.22em] text-text-muted">Созвон</span>
             <h3 className="font-display text-[clamp(1.8rem,4.4vw,2.8rem)] font-black uppercase leading-none tracking-tight text-text">
               30 минут
             </h3>
@@ -1066,7 +1066,7 @@ function V9Slots() {
           </div>
 
           <div className="flex flex-col gap-3">
-            <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-text-muted">День</span>
+            <span className="font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-text-muted">День</span>
             <div className="flex flex-wrap gap-2">
               {days.map((item, index) => (
                 <button
@@ -1082,7 +1082,7 @@ function V9Slots() {
                       : 'border-[rgba(184,173,158,0.16)] text-text-dim hover:border-accent/50'
                   }`}
                 >
-                  <span className="font-mono text-[9px] uppercase">{item.dow}</span>
+                  <span className="font-mono text-[0.5625rem] uppercase">{item.dow}</span>
                   <span className="font-display text-sm font-black tabular-nums">{item.date}</span>
                 </button>
               ))}
@@ -1090,14 +1090,14 @@ function V9Slots() {
           </div>
 
           <div className="flex flex-col gap-3">
-            <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-text-muted">Время</span>
+            <span className="font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-text-muted">Время</span>
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
               {times.map((time) => (
                 <button
                   key={time}
                   type="button"
                   onClick={() => setSlot(time)}
-                  className={`rounded-full border py-2 font-mono text-[11px] tabular-nums transition-all duration-300 ${
+                  className={`rounded-full border py-2 font-mono text-[0.6875rem] tabular-nums transition-all duration-300 ${
                     slot === time
                       ? 'border-accent bg-accent text-bg'
                       : 'border-[rgba(184,173,158,0.16)] text-text-dim hover:border-accent/50 hover:text-accent'
@@ -1110,7 +1110,7 @@ function V9Slots() {
           </div>
 
           <div className="flex items-center justify-between gap-4 border-t border-[rgba(184,173,158,0.16)] pt-4">
-            <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-muted">Выбрано</span>
+            <span className="font-mono text-[0.5625rem] uppercase tracking-[0.18em] text-text-muted">Выбрано</span>
             <span className="font-display text-sm font-black uppercase tracking-tight text-text">
               {slot ? `${days[day].date} · ${slot}` : 'время не выбрано'}
             </span>
@@ -1122,16 +1122,16 @@ function V9Slots() {
             <h4 className="font-display text-lg font-black uppercase leading-none tracking-tight text-text">
               Кто на связи
             </h4>
-            <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-text-muted">Форма</span>
+            <span className="font-mono text-[0.5625rem] uppercase tracking-[0.16em] text-text-muted">Форма</span>
           </div>
 
           <label className="flex flex-col gap-2">
-            <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-muted">Имя</span>
+            <span className="font-mono text-[0.5625rem] uppercase tracking-[0.18em] text-text-muted">Имя</span>
             <input value={form.values.name} onChange={form.update('name')} placeholder="Как тебя зовут" className="v-inp" />
           </label>
 
           <label className="flex flex-col gap-2">
-            <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-muted">Email</span>
+            <span className="font-mono text-[0.5625rem] uppercase tracking-[0.18em] text-text-muted">Email</span>
             <input
               type="email"
               value={form.values.email}
@@ -1142,7 +1142,7 @@ function V9Slots() {
           </label>
 
           <label className="flex flex-col gap-2">
-            <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-muted">Сообщение</span>
+            <span className="font-mono text-[0.5625rem] uppercase tracking-[0.18em] text-text-muted">Сообщение</span>
             <textarea
               rows={3}
               value={form.values.message}
@@ -1155,7 +1155,7 @@ function V9Slots() {
           <button
             type="submit"
             disabled={form.status === 'sending' || form.status === 'sent'}
-            className="flex h-10 items-center justify-center gap-2 bg-accent font-mono text-[10px] uppercase tracking-[0.18em] text-bg disabled:opacity-70"
+            className="flex h-10 items-center justify-center gap-2 bg-accent font-mono text-[0.625rem] uppercase tracking-[0.18em] text-bg disabled:opacity-70"
           >
             {submitLabel(form.status, 'Отправить')}
             <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -1165,14 +1165,14 @@ function V9Slots() {
       </div>
 
       <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[rgba(184,173,158,0.16)] pt-5">
-        <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-text-muted">Или напрямую</span>
+        <span className="font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-text-muted">Или напрямую</span>
         {CHANNELS.map((channel) => (
           <a
             key={channel.label}
             href={channel.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="group flex items-center gap-1.5 font-mono text-[10px] text-text-dim transition-colors hover:text-accent"
+            className="group flex items-center gap-1.5 font-mono text-[0.625rem] text-text-dim transition-colors hover:text-accent"
           >
             <channel.Icon aria-hidden="true" className="h-3 w-3" />
             {channel.label}
@@ -1180,7 +1180,7 @@ function V9Slots() {
         ))}
         <a
           href={`mailto:${EMAIL}`}
-          className="font-mono text-[10px] text-text-muted transition-colors hover:text-accent"
+          className="font-mono text-[0.625rem] text-text-muted transition-colors hover:text-accent"
         >
           {EMAIL}
         </a>
@@ -1257,11 +1257,11 @@ export function ContactVariants() {
           className="grid gap-6 border-t border-[rgba(184,173,158,0.1)] py-10 md:grid-cols-[220px_1fr] md:gap-10 md:py-14"
         >
           <div className="flex flex-col gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-text-muted">{variant.id}</span>
+            <span className="font-mono text-[0.625rem] uppercase tracking-[0.22em] text-text-muted">{variant.id}</span>
             <h2 className="font-display text-lg font-black uppercase leading-none tracking-tight text-text">
               {variant.name}
             </h2>
-            <p className="mt-1 max-w-[200px] font-mono text-[10px] leading-relaxed text-text-dim">{variant.note}</p>
+            <p className="mt-1 max-w-[200px] font-mono text-[0.625rem] leading-relaxed text-text-dim">{variant.note}</p>
           </div>
           <div className="min-w-0">{variant.node}</div>
         </section>

@@ -49,11 +49,11 @@ export function NavBar() {
           : 'border-transparent bg-transparent'
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-6 sm:h-[68px]">
+      <div className="mx-auto flex h-16 max-w-[75rem] items-center justify-between px-6 sm:h-[4.25rem]">
         <Link
           href="/"
           aria-label="SH20FK — на главную"
-          className="font-brand text-[13px] font-black tracking-tight text-accent"
+          className="font-brand text-[0.8125rem] font-black tracking-tight text-accent"
         >
           [SH20FK]
         </Link>
@@ -69,7 +69,7 @@ export function NavBar() {
                   <Link
                     href={link.href}
                     aria-current={active ? 'page' : undefined}
-                    className={`relative inline-flex items-baseline gap-1.5 font-body text-[13px] leading-none transition-colors duration-300 ${
+                    className={`relative inline-flex items-baseline gap-1.5 font-body text-[0.8125rem] leading-none transition-colors duration-300 ${
                       active ? 'text-accent' : 'text-text-dim hover:text-text'
                     }`}
                   >
@@ -77,7 +77,7 @@ export function NavBar() {
                     {active && (
                       <motion.span
                         layoutId="nav-underline"
-                        className="absolute -bottom-[7px] left-0 right-0 h-px bg-accent"
+                        className="absolute -bottom-[0.4375rem] left-0 right-0 h-px bg-accent"
                         transition={spring.snappy}
                       />
                     )}
@@ -88,7 +88,7 @@ export function NavBar() {
           </ul>
         </nav>
 
-        <div className="hidden items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.18em] text-text-muted sm:flex">
+        <div className="hidden items-center gap-2 font-mono text-[0.59375rem] uppercase tracking-[0.18em] text-text-muted sm:flex">
           <span>Челябинск</span>
           <span className="h-3 w-px bg-[rgba(184,173,158,0.18)]" />
           <span className="text-text-dim tabular-nums">{time || '--:--'}</span>

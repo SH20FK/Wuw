@@ -89,7 +89,7 @@ export function Hero() {
       {hasWebGL && <HeroCanvas />}
 
       {/* Main stage — identity on the left, 3D sphere glides over the right column */}
-      <div className="relative z-10 flex-1 w-full max-w-[1200px] mx-auto px-6 flex flex-col justify-center pt-28 pb-14">
+      <div className="relative z-10 flex-1 w-full max-w-[75rem] mx-auto px-6 flex flex-col justify-center pt-28 pb-14">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center w-full">
           <motion.div
             variants={{ hidden: {}, visible: { transition: stagger.container } }}
@@ -114,12 +114,12 @@ export function Hero() {
 
             <motion.div
               variants={{ hidden: { scaleX: 0, opacity: 0 }, visible: { scaleX: 1, opacity: 0.4, transition: { ...spring.snappy, delay: 0.45 } } }}
-              className="w-[60px] h-[1px] bg-accent mt-6 origin-left"
+              className="w-[3.75rem] h-[1px] bg-accent mt-6 origin-left"
             />
 
             <motion.div
               variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0, transition: { ...spring.default, delay: 0.55 } } }}
-              className="font-mono text-[10px] md:text-xs text-text-muted mt-4 tracking-wider uppercase"
+              className="font-mono text-[0.625rem] md:text-xs text-text-muted mt-4 tracking-wider uppercase"
             >
               Челябинск · Россия
             </motion.div>

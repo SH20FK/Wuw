@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     template: '%s · SH20FK',
   },
   description:
-    'Портфолио Александра Саламатина (SH20FK): фронтенд, интерфейсы и небольшие игры. Работы, музыка из Last.fm и контакты.',
+    'Портфолио Александра Саламатина (SH20FK): фронтенд, интерфейсы и небольшие игры. Работы, музыка из ListenBrainz и контакты.',
   applicationName: 'SH20FK',
   authors: [{ name: 'Alexander Salamatin', url: 'https://github.com/SH20FK' }],
   keywords: ['фронтенд', 'разработчик', 'портфолио', 'React', 'Next.js', 'SH20FK', 'Челябинск'],

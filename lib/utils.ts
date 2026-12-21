@@ -6,8 +6,6 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 const PLACEHOLDER_COVER_MARKERS = [
-  '2a96cbd30df375e2f75a98af74f1ed0a',
-  '2a96cbd8b46e442fc41c2b86b821562f',
   'default_image',
   'lastfm_avatar',
   'noimage',
@@ -15,36 +13,26 @@ const PLACEHOLDER_COVER_MARKERS = [
   'placeholder',
 ];
 
-/** true, если URL — это заглушка Last.fm, а не настоящая обложка. */
+/** true, если URL — заглушка, а не настоящая обложка. */
 export function isPlaceholderCover(url?: string | null): boolean {
   if (!url) return true;
   const value = url.toLowerCase();
   return PLACEHOLDER_COVER_MARKERS.some((marker) => value.includes(marker));
 }
 
-/** Последний (самый крупный) настоящий URL из массива image, иначе пустая строка. */
-function largestRealImage(track: any): string {
-  if (!track?.image) return '';
-  const list = Array.isArray(track.image) ? track.image : [track.image];
-  for (let i = list.length - 1; i >= 0; i--) {
-    const url = list[i]?.['#text'];
-    if (url && !isPlaceholderCover(url)) return url;
-  }
-  return '';
-}
-
 /**
- * Обложка трека. Заглушки Last.fm (звёздочка и default-картинки) не возвращаются
- * никогда: лучше пустая строка и нарисованный плейсхолдер, чем пять одинаковых
- * звёздочек в списке. Реальные обложки подставляет /api/lastfm.
+ * Обложка трека. Пустая строка — значит настоящей картинки нет, и вёрстка
+ * рисует монограмму. Реальные URL подставляет /api/music.
  */
-export function getTrackImage(track: any): string {
-  return largestRealImage(track);
+export function getTrackImage(track?: { cover?: string } | null): string {
+  const url = track?.cover;
+  return url && !isPlaceholderCover(url) ? url : '';
 }
 
 /** Фото артиста — та же логика, что для обложек. */
-export function getArtistImage(artist: any): string {
-  return largestRealImage(artist);
+export function getArtistImage(artist?: { cover?: string } | null): string {
+  const url = artist?.cover;
+  return url && !isPlaceholderCover(url) ? url : '';
 }
 
 
