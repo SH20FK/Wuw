@@ -4,8 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { spring } from '@/lib/animations';
-import { ArrowUpRight, Disc3, Headphones, Crown } from 'lucide-react';
+import { ArrowUpRight, Disc3, Crown } from 'lucide-react';
+import NumberFlow from '@number-flow/react';
 import useMusicStore from '@/store/useMusicStore';
+import { VectorField } from '@/components/ui/VectorField';
 import { getArtistImage, getTrackImage } from '@/lib/utils';
 import { musicClient } from '@/lib/music-client';
 import {
@@ -19,7 +21,7 @@ import {
 
 const fmt = (value?: string | number) => {
   const n = typeof value === 'number' ? value : parseInt(String(value ?? ''), 10);
-  if (!Number.isFinite(n)) return '—';
+  if (!Number.isFinite(n)) return '-';
   return n.toLocaleString('ru-RU').replace(/\u00A0/g, ' ');
 };
 
@@ -244,6 +246,9 @@ function Hero({ recent }: { recent: MusicTrack[] }) {
         ) : (
           <div className="h-full w-full opacity-40" style={{ background: 'radial-gradient(circle at 40% 30%, var(--color-accent), transparent 70%)' }} />
         )}
+        <div className="pointer-events-none absolute inset-0 opacity-25">
+          <VectorField spacing={34} needleLength={10} />
+        </div>
         <div className="absolute inset-0 bg-gradient-to-b from-bg/50 via-bg/80 to-bg" />
       </div>
 
@@ -321,7 +326,7 @@ function Hero({ recent }: { recent: MusicTrack[] }) {
                     rel="noopener noreferrer"
                     className="mt-2 inline-block font-body text-lg text-text-dim transition-colors hover:text-accent md:text-xl"
                   >
-                    {track?.artist || '—'}
+                    {track?.artist || '-'}
                   </a>
                   {track?.album && (
                     <p className="mt-1 font-mono text-[0.6875rem] text-text-muted">{track.album}</p>
@@ -330,16 +335,37 @@ function Hero({ recent }: { recent: MusicTrack[] }) {
               </AnimatePresence>
             )}
 
-            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-[rgba(184,173,158,0.1)] pt-5">
+            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-[rgba(184,173,158,0.1)] pt-5">
               <div>
-                <div className="font-display text-xl font-black leading-none text-text">{fmt(stats?.listens)}</div>
+                <div className="font-display text-xl font-black leading-none text-text tabular-nums">
+                  {typeof stats?.listens === 'number' ? (
+                    <NumberFlow value={stats.listens} locales="ru-RU" />
+                  ) : (
+                    '-'
+                  )}
+                </div>
                 <MonoLabel className="mt-1.5 block">прослушиваний</MonoLabel>
               </div>
               <div className="h-8 w-px bg-[rgba(184,173,158,0.14)]" />
               <div>
-                <div className="font-display text-xl font-black leading-none text-text">{fmt(stats?.weekListens)}</div>
+                <div className="font-display text-xl font-black leading-none text-text tabular-nums">
+                  {typeof stats?.weekListens === 'number' ? (
+                    <NumberFlow value={stats.weekListens} locales="ru-RU" />
+                  ) : (
+                    '-'
+                  )}
+                </div>
                 <MonoLabel className="mt-1.5 block">за неделю</MonoLabel>
               </div>
+              <a
+                href={MUSIC_PROFILE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ml-auto inline-flex items-center gap-1.5 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-text-dim transition-colors hover:text-accent"
+              >
+                ListenBrainz
+                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.6} />
+              </a>
             </div>
           </div>
         </div>
@@ -385,11 +411,13 @@ function TopTracks({
   week,
   overallUnavailable,
   loading,
+  error,
 }: {
   overall: TopTrack[];
   week: TopTrack[];
   overallUnavailable: boolean;
   loading: boolean;
+  error: boolean;
 }) {
   const [period, setPeriod] = useState<MusicRange>('all');
   const tracks = period === 'all' ? overall : week;
@@ -427,9 +455,11 @@ function TopTracks({
           >
             {tracks.length === 0 ? (
               <p className="col-span-full py-8 font-mono text-[0.6875rem] text-text-muted">
-                {period === 'all' && overallUnavailable
-                  ? 'ListenBrainz ещё не посчитал статистику за всё время — она появится позже.'
-                  : 'За неделю пока пусто.'}
+                {error
+                  ? 'Не удалось загрузить данные ListenBrainz. Попробуй позже.'
+                  : period === 'all' && overallUnavailable
+                    ? 'ListenBrainz ещё не посчитал статистику за всё время, она появится позже.'
+                    : 'За неделю пока пусто.'}
               </p>
             ) : (
               tracks.slice(0, 8).map((t, i) => (
@@ -449,7 +479,9 @@ function TopTracks({
                       <span className="truncate font-body text-sm text-text transition-colors group-hover:text-accent">
                         {t.name}
                       </span>
-                      <span className="shrink-0 font-mono text-[0.625rem] text-text-dim">{fmt(t.playcount)}</span>
+                      <span className="shrink-0 font-mono text-[0.625rem] text-text-dim tabular-nums">
+                        <NumberFlow value={t.playcount} locales="ru-RU" />
+                      </span>
                     </span>
                     <span className="flex items-center gap-3">
                       <span className="min-w-0 flex-1 truncate font-mono text-[0.625rem] text-text-muted">{t.artist}</span>
@@ -473,11 +505,13 @@ function Artists({
   week,
   overallUnavailable,
   loading,
+  error,
 }: {
   overall: MusicArtist[];
   week: MusicArtist[];
   overallUnavailable: boolean;
   loading: boolean;
+  error: boolean;
 }) {
   const [period, setPeriod] = useState<MusicRange>('all');
   const artists = period === 'all' ? overall : week;
@@ -504,9 +538,11 @@ function Artists({
         </div>
       ) : artists.length === 0 ? (
         <p className="py-8 font-mono text-[0.6875rem] text-text-muted">
-          {period === 'all' && overallUnavailable
-            ? 'ListenBrainz ещё не посчитал статистику за всё время — она появится позже.'
-            : 'За неделю пока пусто.'}
+          {error
+            ? 'Не удалось загрузить данные ListenBrainz. Попробуй позже.'
+            : period === 'all' && overallUnavailable
+              ? 'ListenBrainz ещё не посчитал статистику за всё время, она появится позже.'
+              : 'За неделю пока пусто.'}
         </p>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
@@ -523,7 +559,9 @@ function Artists({
                 <span className="truncate font-body text-sm text-text transition-colors group-hover:text-accent">
                   {a.name}
                 </span>
-                <span className="shrink-0 font-mono text-[0.625rem] text-text-muted">{fmt(a.playcount)}</span>
+                <span className="shrink-0 font-mono text-[0.625rem] text-text-muted tabular-nums">
+                  <NumberFlow value={a.playcount} locales="ru-RU" />
+                </span>
               </span>
             </a>
           ))}
@@ -542,6 +580,8 @@ export default function MusicPage() {
   const [artistsWeek, setArtistsWeek] = useState<MusicArtist[]>([]);
   const [artistsAllUnavailable, setArtistsAllUnavailable] = useState(false);
   const [loading, setLoading] = useState({ recent: true, tracks: true, artists: true });
+  const [tracksError, setTracksError] = useState(false);
+  const [artistsError, setArtistsError] = useState(false);
   const nowPlaying = useMusicStore((state) => state.nowPlaying);
   const nowKey = nowPlaying ? `${nowPlaying.name}-${nowPlaying.artist}` : '';
   const mounted = useRef(true);
@@ -577,11 +617,17 @@ export default function MusicPage() {
         setTopTracks(tracks?.tracks ?? []);
         setTopTracksWeek(weekTracks?.tracks ?? []);
         setTopTracksAllUnavailable(Boolean(tracks?.unavailable));
+        setTracksError(!tracks && !weekTracks);
         setArtists(topArtists?.artists ?? []);
         setArtistsWeek(weekArtists?.artists ?? []);
         setArtistsAllUnavailable(Boolean(topArtists?.unavailable));
+        setArtistsError(!topArtists && !weekArtists);
       })
-      .catch(() => {})
+      .catch(() => {
+        if (!alive) return;
+        setTracksError(true);
+        setArtistsError(true);
+      })
       .finally(() => alive && setLoading({ recent: false, tracks: false, artists: false }));
     return () => {
       alive = false;
@@ -589,7 +635,7 @@ export default function MusicPage() {
   }, []);
 
   return (
-    <main className="relative min-h-screen w-full bg-bg">
+    <main className="relative min-h-[100dvh] w-full bg-bg pb-12">
       <Hero recent={recent} />
 
       <TopTracks
@@ -597,29 +643,15 @@ export default function MusicPage() {
         week={topTracksWeek}
         overallUnavailable={topTracksAllUnavailable}
         loading={loading.tracks}
+        error={tracksError}
       />
       <Artists
         overall={artists}
         week={artistsWeek}
         overallUnavailable={artistsAllUnavailable}
         loading={loading.artists}
+        error={artistsError}
       />
-
-      <footer className="mx-auto flex w-full max-w-[77.5rem] flex-wrap items-center justify-between gap-3 border-t border-[rgba(184,173,158,0.1)] px-6 py-8 font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-text-muted">
-        <span className="inline-flex items-center gap-2">
-          <Headphones className="h-3 w-3" strokeWidth={1.5} />
-          sh20fk · listenbrainz
-        </span>
-        <a
-          href={MUSIC_PROFILE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 transition-colors hover:text-accent"
-        >
-          профиль
-          <ArrowUpRight className="h-3 w-3" strokeWidth={1.5} />
-        </a>
-      </footer>
     </main>
   );
 }

@@ -1,8 +1,9 @@
 'use client';
 import { useEffect, useState, useRef } from 'react';
-import { motion, useMotionValue, useSpring } from 'framer-motion';
+import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 
 export function CustomCursor() {
+  const reduce = useReducedMotion();
   const [isVisible, setIsVisible] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -17,7 +18,14 @@ export function CustomCursor() {
   const visibleRef = useRef(false);
   const hoveredRef = useRef(false);
 
+  const [isTouchDevice, setIsTouchDevice] = useState(true);
   useEffect(() => {
+    setIsTouchDevice('ontouchstart' in window || navigator.maxTouchPoints > 0);
+  }, []);
+
+  useEffect(() => {
+    if (isTouchDevice || reduce) return;
+
     const handlePointerMove = (e: PointerEvent) => {
       cursorX.set(e.clientX - 12);
       cursorY.set(e.clientY - 12);
@@ -71,18 +79,14 @@ export function CustomCursor() {
       document.removeEventListener('mouseleave', handleMouseLeaveWindow);
       document.removeEventListener('mouseenter', handleMouseEnterWindow);
     };
-  }, [cursorX, cursorY]);
+  }, [cursorX, cursorY, isTouchDevice, reduce]);
 
-  const [isTouchDevice, setIsTouchDevice] = useState(true);
-  useEffect(() => {
-    setIsTouchDevice('ontouchstart' in window || navigator.maxTouchPoints > 0);
-  }, []);
-
-  if (isTouchDevice || !isVisible) return null;
+  if (isTouchDevice || reduce || !isVisible) return null;
 
   return (
     <>
       <motion.div
+        aria-hidden="true"
         className="fixed top-0 left-0 w-6 h-6 rounded-full border border-[var(--color-accent)] pointer-events-none z-[99999]"
         style={{
           x: cursorXSpring,
@@ -93,6 +97,7 @@ export function CustomCursor() {
         }}
       />
       <motion.div
+        aria-hidden="true"
         className="fixed top-0 left-0 w-2 h-2 rounded-full pointer-events-none z-[99999] -translate-x-[2px] -translate-y-[2px]"
         style={{
           x: cursorXSpring,
@@ -100,7 +105,7 @@ export function CustomCursor() {
           scale: isHovered ? 0.4 : isActive ? 0.7 : 1.0,
           backgroundColor: 'var(--color-accent)',
           left: '10px',
-          top: '10px'
+          top: '10px',
         }}
       />
     </>

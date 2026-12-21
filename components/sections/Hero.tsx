@@ -1,8 +1,10 @@
 'use client';
+
 import { useRef, useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { spring, stagger } from '@/lib/animations';
 import { Magnetic } from '@/components/ui/Magnetic';
+import { ScrambleText } from '@/components/ui/ScrambleText';
 import { ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
@@ -10,15 +12,28 @@ import useScrollStore from '@/store/useScrollStore';
 
 const HeroCanvas = dynamic(() => import('@/components/three/HeroCanvas'), { ssr: false });
 
-function SectionLink({ href, label }: { href: string; label: string }) {
+function SectionLink({ href, label, primary = false }: { href: string; label: string; primary?: boolean }) {
   return (
     <Magnetic>
-      <Link href={href} className="group flex items-center gap-3.5 py-1">
-        <span className="font-display text-[1.2rem] sm:text-[1.4rem] font-black uppercase leading-none tracking-tight text-text transition-colors duration-300 group-hover:text-accent">
-          {label}
+      <Link
+        href={href}
+        className={`group inline-flex items-center gap-3 whitespace-nowrap transition-all duration-300 active:scale-[0.98] ${
+          primary
+            ? 'rounded-full bg-accent px-6 py-3 text-bg hover:bg-accent/90'
+            : 'py-1.5 text-text hover:text-accent'
+        }`}
+      >
+        <span className="font-display text-sm sm:text-base font-black uppercase leading-none tracking-tight">
+          <ScrambleText text={label} durationMs={260} />
         </span>
-        <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(184,173,158,0.25)] text-text-muted transition-all duration-500 group-hover:border-accent group-hover:bg-accent group-hover:text-bg">
-          <ArrowUpRight className="h-4 w-4 transition-transform duration-500 group-hover:rotate-45" strokeWidth={1.5} />
+        <span
+          className={`flex h-7 w-7 items-center justify-center rounded-full transition-all duration-300 ${
+            primary
+              ? 'bg-bg/15 text-bg group-hover:bg-bg/25'
+              : 'border border-[rgba(184,173,158,0.28)] text-text-muted group-hover:border-accent group-hover:bg-accent group-hover:text-bg'
+          }`}
+        >
+          <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:rotate-45" strokeWidth={1.7} />
         </span>
       </Link>
     </Magnetic>
@@ -33,7 +48,7 @@ function isWebGLAvailable() {
       window.WebGLRenderingContext &&
       (canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
     );
-  } catch (e) {
+  } catch {
     return false;
   }
 }
@@ -41,6 +56,7 @@ function isWebGLAvailable() {
 export function Hero() {
   const h1Ref = useRef<HTMLHeadingElement>(null);
   const [hasWebGL, setHasWebGL] = useState(true);
+  const reduce = useReducedMotion();
 
   useEffect(() => {
     setHasWebGL(isWebGLAvailable());
@@ -48,15 +64,14 @@ export function Hero() {
 
   useEffect(() => {
     const el = h1Ref.current;
-    if (!el) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el || reduce) return;
 
     let raf = 0;
     let skew = 0;
 
     const tick = () => {
       const velocity = useScrollStore.getState().velocity;
-      const target = Math.max(-9, Math.min(9, velocity * -7));
+      const target = Math.max(-8, Math.min(8, velocity * -6.5));
       skew += (target - skew) * 0.14;
       el.style.transform = `skewX(${skew.toFixed(2)}deg)`;
 
@@ -76,57 +91,64 @@ export function Hero() {
       unsubscribe();
       if (raf) cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [reduce]);
 
   return (
-    <section className="relative w-full min-h-screen overflow-hidden flex flex-col">
+    <section className="relative flex min-h-[100dvh] w-full flex-col overflow-hidden">
       {hasWebGL && <HeroCanvas />}
 
-      <div className="relative z-10 flex-1 w-full max-w-[75rem] mx-auto px-6 flex flex-col justify-center pt-28 pb-14">
-        <div className="grid grid-cols-1 lg:grid-cols-12 items-center w-full">
+      <div className="relative z-10 mx-auto flex w-full max-w-[75rem] flex-1 flex-col justify-center px-6 pb-12 pt-24">
+        <div className="grid w-full grid-cols-1 items-center lg:grid-cols-12">
           <motion.div
             variants={{ hidden: {}, visible: { transition: stagger.container } }}
-            initial="hidden"
+            initial={reduce ? false : 'hidden'}
             animate="visible"
-            className="lg:col-span-8 xl:col-span-7 flex flex-col items-start text-left select-none"
+            className="flex flex-col items-start text-left lg:col-span-8 xl:col-span-7"
           >
+            <motion.p
+              variants={{
+                hidden: { opacity: 0, y: 14 },
+                visible: { opacity: 1, y: 0, transition: { ...spring.default, delay: 0.05 } },
+              }}
+              className="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-accent"
+            >
+              Frontend Developer / Creative Dev
+            </motion.p>
+
             <motion.h1
               ref={h1Ref}
-              variants={{ hidden: { opacity: 0, y: 40 }, visible: { opacity: 1, y: 0, transition: { ...spring.slow, delay: 0.1 } } }}
-              className="font-brand font-black text-[clamp(3.25rem,11vw,8rem)] leading-[0.92] tracking-tighter text-text cursor-default select-none origin-left"
+              variants={{
+                hidden: { opacity: 0, y: 32 },
+                visible: { opacity: 1, y: 0, transition: { ...spring.slow, delay: 0.12 } },
+              }}
+              className="mt-4 origin-left cursor-default select-none font-brand text-[clamp(3.25rem,10.5vw,7.5rem)] font-black leading-[0.92] tracking-tighter text-text"
             >
               SH20FK
             </motion.h1>
 
-            <motion.div
-              variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { ...spring.default, delay: 0.3 } } }}
-              className="font-mono text-xs md:text-sm tracking-[0.25em] text-text-muted mt-7 uppercase font-semibold"
+            <motion.p
+              variants={{
+                hidden: { opacity: 0, y: 18 },
+                visible: { opacity: 1, y: 0, transition: { ...spring.default, delay: 0.25 } },
+              }}
+              className="mt-6 max-w-[36ch] font-body text-base leading-relaxed text-text-dim sm:text-lg"
             >
-              Frontend Developer
-            </motion.div>
+              Собираю интерфейсы, приложения и игровые моды с живой физикой, шейдерами и точным откликом на каждое движение.
+            </motion.p>
 
             <motion.div
-              variants={{ hidden: { scaleX: 0, opacity: 0 }, visible: { scaleX: 1, opacity: 0.4, transition: { ...spring.snappy, delay: 0.45 } } }}
-              className="w-[3.75rem] h-[1px] bg-accent mt-6 origin-left"
-            />
-
-            <motion.div
-              variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0, transition: { ...spring.default, delay: 0.55 } } }}
-              className="font-mono text-[0.625rem] md:text-xs text-text-muted mt-4 tracking-wider uppercase"
+              variants={{
+                hidden: { opacity: 0, y: 18 },
+                visible: { opacity: 1, y: 0, transition: { ...spring.default, delay: 0.38 } },
+              }}
+              className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4"
             >
-              Челябинск · Россия
-            </motion.div>
-
-            <motion.div
-              variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { ...spring.default, delay: 0.7 } } }}
-              className="flex flex-wrap items-center gap-x-10 gap-y-5 mt-12"
-            >
-              <SectionLink href="/work" label="Работы" />
+              <SectionLink href="/work" label="Работы" primary />
               <SectionLink href="/music" label="Музыка" />
             </motion.div>
           </motion.div>
 
-          <div className="hidden lg:block lg:col-span-4 xl:col-span-5" aria-hidden="true" />
+          <div className="hidden lg:col-span-4 lg:block xl:col-span-5" aria-hidden="true" />
         </div>
       </div>
     </section>

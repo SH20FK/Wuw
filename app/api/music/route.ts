@@ -19,8 +19,9 @@ const UPSTREAM_TIMEOUT_MS = 2500;
 const fetchWithTimeout = (url: string, init: RequestInit = {}, timeoutMs = UPSTREAM_TIMEOUT_MS) =>
   fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
 
+const LB_CONTACT = process.env.LISTENBRAINZ_CONTACT || 'https://sh20fk.ru';
 const LB_HEADERS: Record<string, string> = {
-  'User-Agent': 'SH20FK-Portfolio/1.0.0 ( salamatinsana111@gmail.com )',
+  'User-Agent': `SH20FK-Portfolio/1.0.0 ( ${LB_CONTACT} )`,
   ...(TOKEN ? { Authorization: `Token ${TOKEN}` } : {}),
 };
 
@@ -59,7 +60,6 @@ function coverFromCaa(meta: {
   const caaId = meta.caa_id;
   const release = meta.caa_release_mbid || meta.release_mbid || '';
   if (release && caaId) return `https://coverartarchive.org/release/${release}/${caaId}-500.jpg`;
-  if (release) return `https://coverartarchive.org/release/${release}/front-500`;
   return '';
 }
 
@@ -184,12 +184,13 @@ async function fetchiTunesArtwork(artist: string, trackName: string, country = '
   const cleanArtist = cleanString(artist);
   const cleanTrack = cleanString(trackName);
 
-  const storeCountries = country === 'ru' ? ['kz', 'ru', 'ua', 'us'] : [country, 'kz', 'ru', 'us'];
+  const storeCountries = country === 'ru' ? ['ru', 'us'] : [country, 'ru'];
 
-  const covers = await Promise.all(
-    storeCountries.map((c) => fetchiTunesArtworkFromCountry(cleanArtist, cleanTrack, c))
-  );
-  return covers.find(Boolean) ?? null;
+  for (const c of storeCountries) {
+    const cover = await fetchiTunesArtworkFromCountry(cleanArtist, cleanTrack, c);
+    if (cover) return cover;
+  }
+  return null;
 }
 
 async function fetchDeezerArtwork(artist: string, trackName: string): Promise<string | null> {
@@ -242,7 +243,7 @@ async function fetchMusicBrainzArtwork(artist: string, trackName: string): Promi
     const query = `artist:"${cleanArtist}" AND recording:"${cleanTrack}"`;
     const url = `https://musicbrainz.org/ws/2/recording/?query=${encodeURIComponent(query)}&fmt=json`;
     const res = await fetchWithTimeout(url, {
-      headers: { 'User-Agent': 'SH20FK-Portfolio/1.0.0 ( salamatinsana111@gmail.com )' },
+      headers: { 'User-Agent': `SH20FK-Portfolio/1.0.0 ( ${LB_CONTACT} )` },
       next: { revalidate: 86400 }
     }, 1800);
     if (res.ok) {
@@ -476,7 +477,7 @@ async function getWeekListens(): Promise<RawListen[]> {
       pages.push(...batch);
       const oldest = batch[batch.length - 1]?.listened_at ?? 0;
       if (batch.length < LISTENS_PAGE_SIZE || oldest < since) break;
-      maxTs = new Date(oldest * 1000).toISOString();
+      maxTs = String(oldest);
     }
 
     const listens = dedupeListens(pages).filter((l) => (l.listened_at ?? 0) >= since);

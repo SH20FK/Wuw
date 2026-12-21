@@ -9,6 +9,7 @@ import { ClientBoot } from '@/components/global/ClientBoot';
 import { CustomCursor } from '@/components/ui/CustomCursor';
 import { AccentSplash } from '@/components/global/AccentSplash';
 import { PageFade } from '@/components/global/PageFade';
+import { SiteFooter } from '@/components/ui/SiteFooter';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Analytics } from '@vercel/analytics/next';
 
@@ -53,12 +54,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ru" className={`${golos.variable} ${montserrat.variable} ${unbounded.variable} ${plexMono.variable}`}>
       <body suppressHydrationWarning className="font-body text-text bg-bg antialiased selection:bg-accent selection:text-bg">
         <script dangerouslySetInnerHTML={{ __html: ACCENT_BOOT }} />
+        <div className="scroll-progress" aria-hidden="true" />
         <ClientBoot />
         <CustomCursor />
         <SmoothScrollProvider>
           <BackgroundWrapper />
           <NavBar />
           <PageFade>{children}</PageFade>
+          <SiteFooter />
           <AccentSplash />
           <NowPlayingFAB />
         </SmoothScrollProvider>

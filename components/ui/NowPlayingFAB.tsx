@@ -12,6 +12,7 @@ export function NowPlayingFAB() {
   const { nowPlaying } = useMusicStore();
   const [isExpanded, setIsExpanded] = useState(false);
   const [isPlayingPreview, setIsPlayingPreview] = useState(false);
+  const [coverFailed, setCoverFailed] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -21,8 +22,13 @@ export function NowPlayingFAB() {
   const animationFrameRef = useRef<number | null>(null);
   const barsRef = useRef<(HTMLSpanElement | null)[]>([]);
 
+  const coverUrl = getTrackImage(nowPlaying);
   const previewUrl = nowPlaying?.previewUrl;
   const isNowPlayingLive = nowPlaying?.isPlaying === true;
+
+  useEffect(() => {
+    setCoverFailed(false);
+  }, [coverUrl]);
 
   useEffect(() => {
     if (!isExpanded) return;
@@ -58,7 +64,7 @@ export function NowPlayingFAB() {
       }
       setIsPlayingPreview(false);
     };
-  }, [nowPlaying]);
+  }, [previewUrl]);
 
   const initAnalyser = (audio: HTMLAudioElement) => {
     if (typeof window === 'undefined') return;
@@ -177,7 +183,7 @@ export function NowPlayingFAB() {
 
   if (!nowPlaying) return null;
 
-  const coverUrl = getTrackImage(nowPlaying);
+
 
   return (
     <div ref={containerRef} className="fixed bottom-6 right-6 z-40">
@@ -194,8 +200,8 @@ export function NowPlayingFAB() {
             className="h-[3.25rem] rounded-[1.625rem] bg-surface/90 border border-[rgba(184,173,158,0.12)] backdrop-blur-[15px] px-4 flex items-center gap-3 cursor-pointer select-none"
           >
             <div className="relative w-8 h-8 rounded-md overflow-hidden shrink-0">
-              {coverUrl ? (
-                <Image src={coverUrl} alt="cover" fill sizes="32px" className="object-cover" referrerPolicy="no-referrer" />
+              {coverUrl && !coverFailed ? (
+                <Image src={coverUrl} alt="cover" fill sizes="32px" onError={() => setCoverFailed(true)} className="object-cover" referrerPolicy="no-referrer" />
               ) : (
                 <div className="w-full h-full bg-surface-2 flex items-center justify-center">
                   <Music className="w-4 h-4 text-text-muted" strokeWidth={1.5} />
@@ -251,8 +257,8 @@ export function NowPlayingFAB() {
 
             <div className="flex gap-4">
               <div className="relative w-16 h-16 rounded-lg overflow-hidden border border-[rgba(184,173,158,0.1)] shrink-0 self-start">
-                {coverUrl ? (
-                  <Image src={coverUrl} alt="cover" fill sizes="64px" className="object-cover" referrerPolicy="no-referrer" />
+                {coverUrl && !coverFailed ? (
+                  <Image src={coverUrl} alt="cover" fill sizes="64px" onError={() => setCoverFailed(true)} className="object-cover" referrerPolicy="no-referrer" />
                 ) : (
                   <div className="w-full h-full bg-surface/50 flex items-center justify-center">
                     <Music className="w-6 h-6 text-text-muted" strokeWidth={1.5} />

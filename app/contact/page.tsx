@@ -1,10 +1,10 @@
 ﻿'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Radio } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Radio } from 'lucide-react';
 import { SiTelegram, SiGithub, SiSteam } from 'react-icons/si';
 import type { IconType } from 'react-icons';
-import { SectionLabel } from '@/components/ui/SectionLabel';
+import { ScrambleText } from '@/components/ui/ScrambleText';
 import { Turnstile } from '@marsidev/react-turnstile';
 
 const CHANNELS: { label: string; handle: string; href: string; Icon: IconType }[] = [
@@ -54,17 +54,30 @@ export default function ContactPage() {
   const [errorMessage, setErrorMessage] = useState('');
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [siteKey, setSiteKey] = useState<string | null>(null);
+  const [copiedTg, setCopiedTg] = useState(false);
   const turnstileRef = useRef<any>(null);
   const turnstileResolveRef = useRef<((token: string) => void) | null>(null);
+  const turnstileTimeoutRef = useRef<number | null>(null);
+
+  const clearTurnstileTimeout = () => {
+    if (turnstileTimeoutRef.current !== null) {
+      window.clearTimeout(turnstileTimeoutRef.current);
+      turnstileTimeoutRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => clearTurnstileTimeout();
+  }, []);
 
   useEffect(() => {
     fetch('/api/turnstile-config')
       .then((res) => res.json())
       .then((data) => {
-        setSiteKey(data.siteKey || '1x00000000000000000000AA');
+        setSiteKey(data.siteKey || '1x00000000000000000000BB');
       })
       .catch(() => {
-        setSiteKey('1x00000000000000000000AA');
+        setSiteKey('1x00000000000000000000BB');
       });
 
     fetch('/api/contact')
@@ -150,9 +163,11 @@ export default function ContactPage() {
           const tokenPromise = new Promise<string>((resolve, reject) => {
             turnstileResolveRef.current = resolve;
 
-            const timeoutId = window.setTimeout(() => {
+            clearTurnstileTimeout();
+            turnstileTimeoutRef.current = window.setTimeout(() => {
               if (turnstileResolveRef.current === resolve) {
                 turnstileResolveRef.current = null;
+                turnstileTimeoutRef.current = null;
                 reject(new Error('Время ожидания проверки Cloudflare истекло. Попробуйте ещё раз.'));
               }
             }, 10000);
@@ -160,7 +175,7 @@ export default function ContactPage() {
             try {
               turnstileRef.current.execute();
             } catch (err) {
-              window.clearTimeout(timeoutId);
+              clearTurnstileTimeout();
               reject(err);
             }
           });
@@ -265,19 +280,43 @@ export default function ContactPage() {
             : '';
 
   return (
-    <main className="relative flex min-h-screen w-full flex-col overflow-hidden bg-bg py-14 md:py-20">
-      <div className="pointer-events-none absolute left-1/3 top-1/2 h-[550px] w-[550px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/[0.02] blur-[130px]" />
+    <main className="relative flex min-h-[100dvh] w-full flex-col overflow-hidden bg-bg pb-20 pt-28 md:pt-36">
+      <div className="pointer-events-none absolute left-1/3 top-1/2 h-[550px] w-[550px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/[0.025] blur-[130px]" />
 
-      <div className="relative z-10 mx-auto w-full max-w-5xl px-6 sm:px-10">
-        <SectionLabel>/ КОНТАКТ</SectionLabel>
+      <div className="relative z-10 mx-auto w-full max-w-[75rem] px-6">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <h1 className="max-w-[18ch] font-display text-[clamp(2.4rem,7vw,5rem)] font-black uppercase leading-[0.92] tracking-tight text-text">
+              Расскажи, что собираем.
+            </h1>
+            <p className="mt-5 max-w-[52ch] font-body text-sm leading-relaxed text-text-dim sm:text-base">
+              Опиши задачу в двух словах, я отвечу, задам пару вопросов и скажу, реально ли это в твои сроки. Обычно
+              отвечаю в течение дня.
+            </p>
+          </div>
 
-        <h1 className="mt-4 max-w-[18ch] font-display text-[clamp(2.4rem,7vw,5rem)] font-black uppercase leading-[0.92] tracking-tight text-text">
-          Расскажи, что собираем.
-        </h1>
-        <p className="mt-5 max-w-[52ch] font-body text-sm leading-relaxed text-text-dim">
-          Опиши задачу в двух словах — я отвечу, задам пару вопросов и скажу, реально ли это в твои сроки. Обычно
-          отвечаю в течение дня.
-        </p>
+          <button
+            type="button"
+            onClick={() => {
+              navigator.clipboard?.writeText('@Door0S').catch(() => {});
+              setCopiedTg(true);
+              window.setTimeout(() => setCopiedTg(false), 2000);
+            }}
+            className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[rgba(184,173,158,0.18)] bg-surface/60 px-4 py-2.5 font-mono text-xs text-text-dim transition-colors hover:border-accent/50 hover:text-text active:scale-[0.98]"
+          >
+            {copiedTg ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-accent" strokeWidth={1.7} />
+                <span className="text-accent">Скопировано: @Door0S</span>
+              </>
+            ) : (
+              <>
+                <Copy className="h-3.5 w-3.5 text-accent" strokeWidth={1.6} />
+                <span>Скопировать @Door0S</span>
+              </>
+            )}
+          </button>
+        </div>
 
         <form
           noValidate
@@ -288,7 +327,7 @@ export default function ContactPage() {
           className="mt-10 border-t border-[rgba(184,173,158,0.16)]"
         >
           <label className="group grid gap-2 border-b border-[rgba(184,173,158,0.16)] py-5 sm:grid-cols-[7.5rem_1fr] sm:items-baseline">
-            <span className="font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-text-muted transition-colors group-focus-within:text-accent">
+            <span className="font-mono text-xs uppercase tracking-[0.18em] text-text-dim transition-colors group-focus-within:text-accent">
               Имя
             </span>
             <input
@@ -297,12 +336,12 @@ export default function ContactPage() {
               disabled={status === 'loading' || status === 'success'}
               onChange={(event) => handleInputChange('name', event.target.value)}
               placeholder="Как тебя зовут"
-              className="w-full bg-transparent font-display text-[clamp(1.25rem,2.8vw,1.9rem)] font-black uppercase leading-none tracking-tight text-text outline-none placeholder:text-text-muted/70 disabled:opacity-60"
+              className="w-full bg-transparent font-display text-[clamp(1.25rem,2.8vw,1.9rem)] font-black uppercase leading-none tracking-tight text-text outline-none placeholder:text-text-muted/60 disabled:opacity-60"
             />
           </label>
 
           <label className="group grid gap-2 border-b border-[rgba(184,173,158,0.16)] py-5 sm:grid-cols-[7.5rem_1fr] sm:items-baseline">
-            <span className="font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-text-muted transition-colors group-focus-within:text-accent">
+            <span className="font-mono text-xs uppercase tracking-[0.18em] text-text-dim transition-colors group-focus-within:text-accent">
               Email
             </span>
             <input
@@ -311,12 +350,12 @@ export default function ContactPage() {
               disabled={status === 'loading' || status === 'success'}
               onChange={(event) => handleInputChange('email', event.target.value)}
               placeholder="you@mail.ru"
-              className="w-full bg-transparent font-display text-[clamp(1.25rem,2.8vw,1.9rem)] font-black uppercase leading-none tracking-tight text-text outline-none placeholder:text-text-muted/70 disabled:opacity-60"
+              className="w-full bg-transparent font-display text-[clamp(1.25rem,2.8vw,1.9rem)] font-black uppercase leading-none tracking-tight text-text outline-none placeholder:text-text-muted/60 disabled:opacity-60"
             />
           </label>
 
           <label className="group grid gap-2 border-b border-[rgba(184,173,158,0.16)] py-5 sm:grid-cols-[7.5rem_1fr] sm:items-baseline">
-            <span className="font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-text-muted transition-colors group-focus-within:text-accent">
+            <span className="font-mono text-xs uppercase tracking-[0.18em] text-text-dim transition-colors group-focus-within:text-accent">
               Задача
             </span>
             <textarea
@@ -325,7 +364,7 @@ export default function ContactPage() {
               disabled={status === 'loading' || status === 'success'}
               onChange={(event) => handleInputChange('message', event.target.value)}
               placeholder="Пара слов о проекте"
-              className="w-full resize-none bg-transparent font-display text-[clamp(1.25rem,2.8vw,1.9rem)] font-black uppercase leading-[1.1] tracking-tight text-text outline-none placeholder:text-text-muted/70 disabled:opacity-60"
+              className="w-full resize-none bg-transparent font-display text-[clamp(1.25rem,2.8vw,1.9rem)] font-black uppercase leading-[1.1] tracking-tight text-text outline-none placeholder:text-text-muted/60 disabled:opacity-60"
             />
           </label>
 
@@ -345,6 +384,7 @@ export default function ContactPage() {
               ref={turnstileRef}
               siteKey={siteKey}
               onSuccess={(token) => {
+                clearTurnstileTimeout();
                 setTurnstileToken(token);
                 if (turnstileResolveRef.current) {
                   turnstileResolveRef.current(token);
@@ -352,10 +392,12 @@ export default function ContactPage() {
                 }
               }}
               onExpire={() => {
+                clearTurnstileTimeout();
                 setTurnstileToken(null);
                 turnstileResolveRef.current = null;
               }}
               onError={() => {
+                clearTurnstileTimeout();
                 setTurnstileToken(null);
                 turnstileResolveRef.current = null;
               }}
@@ -367,14 +409,11 @@ export default function ContactPage() {
             <button
               type="submit"
               disabled={status === 'loading' || status === 'success'}
-              className="group inline-flex items-center gap-3 font-display text-xl font-black uppercase leading-none tracking-tight text-text transition-colors hover:text-accent disabled:opacity-60 sm:text-2xl"
+              className="group inline-flex items-center gap-3 whitespace-nowrap rounded-full bg-accent px-6 py-3 font-display text-base font-black uppercase leading-none tracking-tight text-bg transition-all duration-300 hover:bg-accent/90 active:scale-[0.98] disabled:opacity-60"
             >
-              {buttonLabel}
-              <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(184,173,158,0.25)] text-text-muted transition-all duration-500 group-hover:border-accent group-hover:bg-accent group-hover:text-bg sm:h-10 sm:w-10">
-                <ArrowUpRight
-                  className="h-4 w-4 transition-transform duration-500 group-hover:rotate-45"
-                  strokeWidth={1.5}
-                />
+              <ScrambleText text={buttonLabel} durationMs={240} />
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-bg/15 text-bg transition-transform duration-300 group-hover:rotate-45">
+                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
               </span>
             </button>
 
@@ -394,31 +433,32 @@ export default function ContactPage() {
           </div>
         </form>
 
-        <div className="mt-10 border-t border-[rgba(184,173,158,0.16)] pt-7">
-          <div className="grid gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
-            {CHANNELS.map((channel) => (
-              <a
-                key={channel.label}
-                href={channel.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                referrerPolicy="no-referrer"
-                className="group flex items-center gap-2.5"
-              >
-                <channel.Icon aria-hidden="true" className="h-[1.125rem] w-[1.125rem] shrink-0 text-text-dim transition-colors group-hover:text-accent" />
-                <span className="flex min-w-0 flex-col">
-                  <span className="font-display text-lg font-black uppercase leading-none tracking-tight text-text transition-colors group-hover:text-accent">
-                    {channel.label}
-                  </span>
-                  <span className="mt-1 font-mono text-[0.5625rem] text-text-muted">{channel.handle}</span>
+        <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {CHANNELS.map((channel) => (
+            <a
+              key={channel.label}
+              href={channel.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              referrerPolicy="no-referrer"
+              className="group flex items-center gap-3 rounded-2xl border border-[rgba(184,173,158,0.1)] bg-surface/40 p-4 transition-colors hover:border-[rgba(184,173,158,0.24)]"
+            >
+              <channel.Icon
+                aria-hidden="true"
+                className="h-[1.125rem] w-[1.125rem] shrink-0 text-text-dim transition-colors group-hover:text-accent"
+              />
+              <span className="flex min-w-0 flex-col">
+                <span className="font-display text-base font-black uppercase leading-none tracking-tight text-text transition-colors group-hover:text-accent">
+                  {channel.label}
                 </span>
-                <ArrowUpRight
-                  className="ml-auto h-3.5 w-3.5 shrink-0 text-text-muted transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
-                  strokeWidth={1.5}
-                />
-              </a>
-            ))}
-          </div>
+                <span className="mt-1 font-mono text-[0.6875rem] text-text-muted">{channel.handle}</span>
+              </span>
+              <ArrowUpRight
+                className="ml-auto h-3.5 w-3.5 shrink-0 text-text-muted transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
+                strokeWidth={1.5}
+              />
+            </a>
+          ))}
         </div>
       </div>
     </main>

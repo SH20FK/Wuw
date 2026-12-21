@@ -36,19 +36,19 @@ function mapListen(listen: any, isNowPlaying: boolean) {
 async function getNowPlaying() {
   try {
     const headers: Record<string, string> = {
-      'User-Agent': 'SH20FK-Portfolio/1.0.0 ( salamatinsana111@gmail.com )',
+      'User-Agent': `SH20FK-Portfolio/1.0.0 ( ${process.env.LISTENBRAINZ_CONTACT || 'https://sh20fk.ru'} )`,
       ...(TOKEN ? { Authorization: `Token ${TOKEN}` } : {}),
     };
     const user = encodeURIComponent(USER);
 
-    const nowRes = await fetch(`${BASE_URL}/1/user/${user}/playing-now`, { headers, next: { revalidate: 15 } });
+    const nowRes = await fetch(`${BASE_URL}/1/user/${user}/playing-now`, { headers, next: { revalidate: 15 }, signal: AbortSignal.timeout(3000) });
     if (nowRes.ok) {
       const now = await nowRes.json();
       const active = now?.payload?.listens?.[0];
       if (active) return mapListen(active, true);
     }
 
-    const res = await fetch(`${BASE_URL}/1/user/${user}/listens?count=1`, { headers, next: { revalidate: 15 } });
+    const res = await fetch(`${BASE_URL}/1/user/${user}/listens?count=1`, { headers, next: { revalidate: 15 }, signal: AbortSignal.timeout(3000) });
     if (!res.ok) return null;
     const data = await res.json();
     const latest = data?.payload?.listens?.[0];

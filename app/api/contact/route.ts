@@ -3,7 +3,7 @@ import crypto from 'crypto';
 
 export const dynamic = 'force-dynamic';
 
-const CHALLENGE_SECRET = process.env.TELEGRAM_BOT_TOKEN || 'fallback-portfolio-secret-sh20fk';
+const CHALLENGE_SECRET = process.env.CHALLENGE_SECRET || process.env.TELEGRAM_BOT_TOKEN || '';
 
 const cleanKey = (key: string | undefined): string => {
   if (!key) return '';
@@ -11,6 +11,9 @@ const cleanKey = (key: string | undefined): string => {
 };
 
 export async function GET() {
+  if (!CHALLENGE_SECRET) {
+    return NextResponse.json({ error: 'Server security secret is not configured' }, { status: 500 });
+  }
   try {
     const timestamp = Date.now();
     const randomValue = crypto.randomBytes(8).toString('hex');
@@ -46,6 +49,9 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  if (!CHALLENGE_SECRET) {
+    return NextResponse.json({ error: 'Server security secret is not configured' }, { status: 500 });
+  }
   try {
     const clientIp = (req.headers.get('x-forwarded-for') || '127.0.0.1').split(',')[0].trim();
     const requestBody = await req.json();
@@ -112,6 +118,10 @@ export async function POST(req: NextRequest) {
       }
     } catch (err) {
       console.error('Turnstile verification network error:', err);
+      return NextResponse.json(
+        { error: 'Не удалось подтвердить проверку безопасности. Попробуйте ещё раз.' },
+        { status: 502 }
+      );
     }
 
     const now = Date.now();

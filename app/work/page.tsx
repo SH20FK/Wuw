@@ -1,103 +1,82 @@
 'use client';
-import { SectionLabel } from '@/components/ui/SectionLabel';
-import { motion } from 'framer-motion';
-import { Magnetic } from '@/components/ui/Magnetic';
+
 import Link from 'next/link';
-import { MoveRight } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowUpRight } from 'lucide-react';
+import { PROJECTS } from '@/lib/projects';
 import { TechChip } from '@/components/ui/TechChip';
+import { ScrambleText } from '@/components/ui/ScrambleText';
 import { spring } from '@/lib/animations';
 
-const PROJECTS = [
-  {
-    id: '1',
-    year: '2024—2026',
-    type: 'Mobile / Flutter',
-    title: 'NiosMess',
-    tags: ['Flutter', 'Dart', 'WebSockets'],
-  },
-  {
-    id: '2',
-    year: '2026',
-    type: 'Minecraft Mod / Fabric',
-    title: 'Project3',
-    tags: ['Java', 'Fabric API', 'MinecraftGL'],
-  },
-];
-
 export default function WorkPage() {
+  const reduce = useReducedMotion();
+
   return (
-    <main className="w-full relative bg-bg min-h-screen flex flex-col overflow-hidden py-14 md:py-20">
-      <div className="absolute top-1/2 left-1/3 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-accent/[0.02] rounded-full blur-[130px] pointer-events-none" />
+    <main className="relative flex min-h-[100dvh] w-full flex-col overflow-hidden bg-bg pb-20 pt-28 md:pt-36">
+      <div className="pointer-events-none absolute left-1/3 top-1/2 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/[0.03] blur-[130px]" />
 
-      <div className="px-6 sm:px-16 flex items-center justify-between z-10">
-        <h1 className="sr-only">Работы SH20FK — проекты и стек</h1>
-        <SectionLabel>/ WORK</SectionLabel>
-      </div>
+      <div className="relative z-10 mx-auto w-full max-w-[75rem] px-6">
+        <div className="max-w-[54ch]">
+          <h1 className="font-display text-[clamp(2.5rem,7vw,5.2rem)] font-black uppercase leading-[0.92] tracking-tight text-text">
+            Работы и кейсы
+          </h1>
+          <p className="mt-5 font-body text-base leading-relaxed text-text-dim sm:text-lg">
+            Мобильные приложения, игровые моды и веб-интерфейсы, где важны живая физика, чистый рендер и скорость отклика.
+          </p>
+        </div>
 
-      <div className="w-full max-w-5xl mx-auto px-6 md:px-0 mt-8 md:mt-14 relative z-10 flex flex-col border-t border-[rgba(184,173,158,0.08)]">
-        {PROJECTS.map((project, index) => (
-          <motion.div
-            key={project.id}
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ ...spring.default, delay: 0.05 + index * 0.09 }}
-            className="group relative flex items-start gap-4 md:gap-10 py-10 md:py-14 px-2 md:px-4 border-b border-[rgba(184,173,158,0.08)] transition-colors duration-500 hover:bg-[#181620]/25"
-          >
-            <div className="flex-1 min-w-0">
-              <div className="flex items-start justify-between gap-4">
-                <h2 className="font-display text-[clamp(2.25rem,6vw,6.5rem)] text-text font-black leading-[1.02] tracking-tight uppercase origin-left transition-[color,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:text-accent group-hover:translate-x-2 md:group-hover:translate-x-4">
-                  {project.title}
+        <div className="mt-14 border-t border-[rgba(184,173,158,0.1)]">
+          {PROJECTS.map((project, index) => (
+            <motion.article
+              key={project.id}
+              id={project.slug}
+              initial={reduce ? false : { opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ...spring.default, delay: 0.05 + index * 0.08 }}
+              className="group grid gap-6 border-b border-[rgba(184,173,158,0.1)] py-10 transition-colors duration-300 hover:bg-surface/25 md:grid-cols-12 md:gap-8 md:px-4 md:py-14"
+            >
+              <div className="md:col-span-7">
+                <div className="flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-[0.16em] text-text-muted">
+                  <span className="text-accent">{project.year}</span>
+                  <span>{project.type}</span>
+                  <span>{project.status}</span>
+                </div>
+
+                <h2 className="mt-3 font-display text-[clamp(2.1rem,5.5vw,4.6rem)] font-black uppercase leading-[0.96] tracking-tight text-text transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2 group-hover:text-accent">
+                  <ScrambleText text={project.title} durationMs={260} />
                 </h2>
-              </div>
 
-              <div className="mt-5 flex flex-wrap items-center gap-4">
-                <span className="font-mono text-[0.625rem] text-text-muted uppercase tracking-wider">
-                  {project.year} &nbsp;·&nbsp; {project.type}
-                </span>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="mt-5 flex flex-wrap gap-1.5">
                   {project.tags.map((tag) => (
                     <TechChip key={tag}>{tag}</TechChip>
                   ))}
                 </div>
               </div>
-            </div>
-          </motion.div>
-        ))}
 
-        <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...spring.default, delay: 0.23 }}
-          className="group relative flex items-start gap-4 md:gap-10 py-10 md:py-14 px-2 md:px-4 border-b border-[rgba(184,173,158,0.08)] transition-colors duration-500 hover:bg-[#181620]/25"
-        >
-          <div className="flex-1 min-w-0">
-            <Magnetic>
-              <Link
-                href="/contact"
-                className="inline-block focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-accent rounded-sm"
-              >
-                <div className="flex items-center gap-2.5 font-mono text-[0.625rem] sm:text-xs text-text-muted mb-4 uppercase tracking-widest">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500" />
+              <div className="flex flex-col justify-between gap-5 md:col-span-5">
+                <div>
+                  <span className="font-mono text-xs uppercase tracking-[0.16em] text-text-muted">
+                    {project.role}
                   </span>
-                  <span>ОБСУДИМ И ТВОЙ ПРОЕКТ // 2026</span>
+                  <p className="mt-3 font-body text-sm leading-relaxed text-text-dim sm:text-base">
+                    {project.summary}
+                  </p>
                 </div>
 
-                <div className="font-display text-[clamp(2.5rem,7vw,6.5rem)] text-text font-black leading-[1.02] tracking-tight uppercase transition-[color,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:text-accent group-hover:translate-x-2 md:group-hover:translate-x-4">
-                  <span className="block">ОБСУДИТЬ</span>
-                  <span className="flex items-center gap-3">
-                    ПРОЕКТ
-                    <MoveRight className="w-[0.5em] h-[0.5em] shrink-0" strokeWidth={1.5} />
-                  </span>
-                </div>
-
-              </Link>
-            </Magnetic>
-          </div>
-        </motion.div>
+                {project.href && (
+                  <Link
+                    href={project.href}
+                    className="inline-flex items-center gap-2 self-start font-mono text-xs uppercase tracking-[0.16em] text-accent transition-opacity hover:opacity-80"
+                  >
+                    {project.hrefLabel || 'Открыть'}
+                    <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.6} />
+                  </Link>
+                )}
+              </div>
+            </motion.article>
+          ))}
+        </div>
       </div>
-
     </main>
   );
 }

@@ -1,16 +1,25 @@
 'use client';
+
 import { Canvas, useThree } from '@react-three/fiber';
 import { useEffect, useRef, useState } from 'react';
+import Tempus from 'tempus';
 import { Sphere } from './Sphere';
 
-const TARGET_FPS = 60;
-
-function FrameCap() {
+function TempusFrameDriver() {
   const invalidate = useThree((state) => state.invalidate);
+
   useEffect(() => {
-    const id = window.setInterval(() => invalidate(), 1000 / TARGET_FPS);
-    return () => window.clearInterval(id);
+    const remove = Tempus.add(
+      () => {
+        invalidate();
+      },
+      { fps: 60, order: 1, label: 'hero-webgl' }
+    );
+    return () => {
+      remove?.();
+    };
   }, [invalidate]);
+
   return null;
 }
 
@@ -45,7 +54,7 @@ export default function HeroCanvas() {
         style={{ pointerEvents: 'none' }}
         className="w-full h-full"
       >
-        {inView && <FrameCap />}
+        {inView && <TempusFrameDriver />}
         <Sphere />
       </Canvas>
     </div>

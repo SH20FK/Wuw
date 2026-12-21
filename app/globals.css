@@ -20,8 +20,10 @@
 }
 
 .marquee-track {
-  animation: marquee-x 38s linear infinite;
-  will-change: transform;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: marquee-x 38s linear infinite;
+    will-change: transform;
+  }
 }
 
 @keyframes eq-bar {
@@ -31,7 +33,9 @@
 
 .eq-bar {
   transform-origin: bottom;
-  animation: eq-bar 0.7s ease-in-out infinite;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: eq-bar 0.7s ease-in-out infinite;
+  }
 }
 
 @keyframes accent-splash {
@@ -52,7 +56,9 @@
   mix-blend-mode: screen;
   will-change: transform, opacity;
   transform: translate(50%, 50%) scale(0.02);
-  animation: accent-splash 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: accent-splash 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
 }
 
 @keyframes spectrum-bar {
@@ -61,7 +67,9 @@
 }
 
 .spectrum-bar {
-  animation: spectrum-bar 0.9s ease-in-out infinite;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: spectrum-bar 0.9s ease-in-out infinite;
+  }
 }
 
 .v-inp {
@@ -103,8 +111,10 @@
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 250 250' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='1'/%3E%3C/svg%3E");
   background-size: 220px 220px;
   opacity: 0.035;
-  will-change: transform;
-  animation: grain-shift 1.4s steps(6) infinite;
+  @media (prefers-reduced-motion: no-preference) {
+    will-change: transform;
+    animation: grain-shift 1.4s steps(6) infinite;
+  }
 }
 
 @keyframes page-fade-in {
@@ -113,16 +123,49 @@
 }
 
 .page-fade {
-  animation: page-fade-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: page-fade-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+/* Native CSS scroll-driven progress hairline (progressive enhancement) */
+.scroll-progress {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes scroll-progress-grow {
+      from { transform: scaleX(0); }
+      to   { transform: scaleX(1); }
+    }
+
+    .scroll-progress {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background-color: var(--color-accent);
+      transform-origin: 0 50%;
+      pointer-events: none;
+      z-index: 70;
+      animation: scroll-progress-grow auto linear;
+      animation-timeline: scroll(root block);
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .grain-layer { animation: none; }
-  .marquee-track { animation: none; }
-  .eq-bar { animation: none; transform: scaleY(0.5); }
-  .spectrum-bar { animation: none; transform: scaleY(0.35); }
+  .eq-bar { transform: scaleY(0.5); }
+  .spectrum-bar { transform: scaleY(0.35); }
   .accent-splash { display: none; }
-  .page-fade { animation: none; }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
 
 @layer base {
@@ -136,8 +179,8 @@
     --accent-rgb: 217 119 87;
     --accent-sub-rgb: 133 120 104;
     --color-text: #EAE5DC;
-    --color-text-muted: #83808C;
-    --color-text-dim: #9C97A3;
+    --color-text-muted: #8E8B98;
+    --color-text-dim: #A8A3B0;
 
     --radius-sm: 6px;
     --radius-md: 12px;
@@ -174,35 +217,5 @@
     padding: 0;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-  }
-
-  a, button, div, span, input, textarea, svg, h1, h2, h3, h4, h5, h6 {
-    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
-    transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
-    transition-duration: 1000ms;
-  }
-
-  .fog-layer {
-    background-color: rgba(24, 22, 32, 0.82);
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 250 250' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.12'/%3E%3C/svg%3E");
-    pointer-events: none;
-  }
-
-  @media (hover: hover) {
-    .work-zone .fog-layer { 
-      backdrop-filter: blur(18px);
-      opacity: 1;
-      transition: opacity 0.5s ease, backdrop-filter 0.5s ease;
-    }
-    .work-zone:hover .fog-layer {
-      opacity: 0;
-      backdrop-filter: blur(0px);
-    }
-  }
-
-  @media (hover: none) {
-    .fog-layer {
-      display: none !important;
-    }
   }
 }

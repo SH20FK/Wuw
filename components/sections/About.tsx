@@ -1,9 +1,10 @@
 'use client';
-import { SectionLabel } from '@/components/ui/SectionLabel';
+
+import { useState } from 'react';
 import { ChelyabinskMark } from '@/components/ui/ChelyabinskMark';
+import { VectorField } from '@/components/ui/VectorField';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
-import Link from 'next/link';
+import { Pause, Play } from 'lucide-react';
 
 const INTERESTS = ['Minecraft Modding', 'Russian Rap', 'Anime'];
 
@@ -21,131 +22,141 @@ const MARQUEE = [
 
 export function About() {
   const reduce = useReducedMotion();
+  const [marqueePaused, setMarqueePaused] = useState(false);
 
   const reveal = (i: number) => ({
-    initial: reduce ? undefined : { opacity: 0, y: 26 },
+    initial: reduce ? undefined : { opacity: 0, y: 24 },
     whileInView: reduce ? undefined : { opacity: 1, y: 0 },
     viewport: { once: true, amount: 0.2 },
-    transition: { duration: 0.65, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] as const },
+    transition: { duration: 0.6, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] as const },
   });
 
   return (
-    <section id="about" className="relative w-full border-t border-[rgba(184,173,158,0.08)] py-[clamp(5rem,10vw,9rem)] overflow-hidden">
+    <section
+      id="about"
+      aria-labelledby="about-heading"
+      className="relative w-full overflow-hidden border-t border-[rgba(184,173,158,0.08)] py-[clamp(4.5rem,9vw,8rem)]"
+    >
       <div className="mx-auto w-full max-w-[75rem] px-6">
-        <SectionLabel>/ ABOUT</SectionLabel>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-end">
-          <motion.h2
-            {...reveal(0)}
-            className="lg:col-span-8 font-display font-black uppercase text-text leading-[0.86] tracking-tight text-[clamp(2.5rem,7.5vw,5.5rem)]"
-          >
-            Александр
-            <br />
-            Саламатин
-          </motion.h2>
-
-          <motion.div {...reveal(1)} className="lg:col-span-4 flex flex-col gap-2.5 lg:pb-2">
-            <span className="font-mono text-sm text-accent">@SH20FK</span>
-            <span className="font-mono text-[0.625rem] uppercase tracking-[0.22em] text-text-muted">
-              Frontend Developer
-            </span>
-            <span className="font-mono text-[0.625rem] uppercase tracking-[0.22em] text-text-muted">
-              Челябинск · Россия
-            </span>
-          </motion.div>
-        </div>
+        <motion.h2
+          id="about-heading"
+          {...reveal(0)}
+          className="font-display text-[clamp(2.4rem,7vw,5.2rem)] font-black uppercase leading-[0.88] tracking-tight text-text"
+        >
+          Александр
+          <br />
+          Саламатин
+        </motion.h2>
+        <motion.p {...reveal(1)} className="mt-4 font-mono text-xs uppercase tracking-[0.2em] text-accent">
+          @SH20FK / Челябинск
+        </motion.p>
       </div>
 
-      <div className="relative mt-12 md:mt-16 w-full border-y border-[rgba(184,173,158,0.08)] py-4 md:py-5 overflow-hidden">
-        <div className="marquee-track flex w-max">
+      <div className="relative mt-10 w-full overflow-hidden border-y border-[rgba(184,173,158,0.08)] py-4 md:mt-14 md:py-5">
+        <div
+          className="marquee-track flex w-max"
+          style={marqueePaused ? { animationPlayState: 'paused' } : undefined}
+        >
           {[0, 1].map((copy) => (
-            <div key={copy} className="flex items-center gap-8 md:gap-12 pr-8 md:pr-12" aria-hidden={copy === 1}>
+            <div key={copy} className="flex items-center gap-8 pr-8 md:gap-12 md:pr-12" aria-hidden={copy === 1}>
               {MARQUEE.map((word) => (
                 <span key={word} className="flex items-center gap-8 md:gap-12">
-                  <span className="font-display font-black uppercase text-[clamp(1.05rem,2.1vw,1.75rem)] text-text-muted whitespace-nowrap">
+                  <span className="whitespace-nowrap font-display text-[clamp(1.05rem,2vw,1.65rem)] font-black uppercase text-text-muted">
                     {word}
                   </span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-accent/70 shrink-0" />
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent/70" aria-hidden="true" />
                 </span>
               ))}
             </div>
           ))}
         </div>
+
+        <button
+          type="button"
+          onClick={() => setMarqueePaused((p) => !p)}
+          aria-label={marqueePaused ? 'Возобновить бегущую строку технологий' : 'Остановить бегущую строку технологий'}
+          className="absolute right-4 top-1/2 z-10 inline-flex -translate-y-1/2 items-center gap-1.5 rounded-full border border-[rgba(184,173,158,0.16)] bg-bg/90 px-3 py-1.5 font-mono text-[0.625rem] uppercase tracking-[0.14em] text-text-dim backdrop-blur-md transition-colors hover:border-accent/50 hover:text-text"
+        >
+          {marqueePaused ? (
+            <>
+              <Play className="h-3 w-3 text-accent" strokeWidth={1.6} aria-hidden="true" />
+              <span>Пуск</span>
+            </>
+          ) : (
+            <>
+              <Pause className="h-3 w-3 text-accent" strokeWidth={1.6} aria-hidden="true" />
+              <span>Пауза</span>
+            </>
+          )}
+        </button>
       </div>
 
-      <div className="mx-auto w-full max-w-[75rem] px-6 mt-3">
-        <div className="grid grid-cols-12 gap-x-3 gap-y-8 lg:gap-3">
-          <motion.div
-            {...reveal(2)}
-            className="col-span-12 lg:col-span-7 flex flex-col justify-between gap-8 lg:gap-10 lg:rounded-2xl lg:border lg:border-[rgba(184,173,158,0.08)] lg:bg-surface/40 lg:p-8"
-          >
-            <p className="font-body text-[1.0625rem] sm:text-lg lg:text-xl text-text-dim leading-relaxed max-w-[54ch]">
-              Привет, я Александр. Создаю сайты, приложения и игровые моды. Люблю, когда всё двигается плавно и с
-              анимашками: интерфейс должен отзываться на курсор, скролл и клавиши, а не просто лежать на экране.
-            </p>
-
-            <Link
-              href="/contact"
-              className="group self-start inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-text border-b border-[rgba(184,173,158,0.25)] pb-1.5 hover:text-accent hover:border-accent transition-colors"
-            >
-              Написать
-              <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" strokeWidth={1.5} />
-            </Link>
+      <div className="mx-auto mt-6 w-full max-w-[75rem] px-6">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
+          <motion.div {...reveal(2)} className="md:col-span-7">
+            <div className="flex h-full flex-col justify-between gap-8 rounded-2xl border border-[rgba(184,173,158,0.1)] bg-surface/45 p-6 sm:p-8">
+              <p className="max-w-[52ch] font-body text-base leading-relaxed text-text-dim sm:text-lg lg:text-xl">
+                Привет, я Александр. Создаю сайты, приложения и игровые моды. Люблю, когда всё двигается плавно и с
+                физикой: интерфейс должен отзываться на курсор, скролл и клавиши, а не просто лежать на экране.
+              </p>
+            </div>
           </motion.div>
 
-          <motion.div
-            {...reveal(3)}
-            className="col-span-7 lg:col-span-5 rounded-2xl border border-accent/25 bg-accent/[0.06] p-5 sm:p-6 lg:p-8 flex flex-col justify-between gap-6 lg:gap-10"
-          >
-            <span className="font-mono text-[0.625rem] uppercase tracking-[0.22em] text-accent">Статус</span>
-            <div>
-              <div className="font-display font-black uppercase text-text leading-none text-[clamp(1.5rem,3.4vw,2.75rem)]">
-                Доступен
-              </div>
-              <div className="mt-3 lg:mt-4 flex items-start gap-2.5 font-mono text-[0.6875rem] lg:text-xs text-text-dim">
-                <span className="relative flex h-2 w-2 shrink-0 mt-1 lg:mt-0.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500" />
-                </span>
-                Открыт для проектов
+          <motion.div {...reveal(3)} className="md:col-span-5">
+            <div className="flex h-full flex-col justify-between gap-8 rounded-2xl border border-accent/25 bg-accent/[0.06] p-6 sm:p-8">
+              <span className="font-mono text-xs uppercase tracking-[0.2em] text-accent">Статус</span>
+              <div>
+                <div className="font-display text-[clamp(1.75rem,3.4vw,2.75rem)] font-black uppercase leading-none text-text">
+                  Доступен
+                </div>
+                <div className="mt-4 flex items-center gap-2.5 font-mono text-xs text-text-dim">
+                  <span className="relative flex h-2 w-2 shrink-0">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-green-500" />
+                  </span>
+                  Открыт для проектов
+                </div>
               </div>
             </div>
           </motion.div>
 
-          <motion.div
-            {...reveal(5)}
-            className="order-4 lg:order-none col-span-12 lg:col-span-5 border-t border-[rgba(184,173,158,0.08)] pt-8 lg:border lg:rounded-2xl lg:p-8 flex flex-col justify-between gap-5 lg:gap-8"
-          >
-            <span className="font-mono text-[0.625rem] uppercase tracking-[0.2em] text-text-muted">Вне кода</span>
-            <div className="flex flex-col">
-              {INTERESTS.map((item, i) => (
-                <motion.span
-                  key={item}
-                  whileHover={reduce ? undefined : { x: 6 }}
-                  transition={{ type: 'spring', stiffness: 300, damping: 24 }}
-                  className="font-display font-black uppercase text-text leading-tight py-2 cursor-default transition-colors duration-300 hover:text-accent text-[clamp(1.3rem,4.2vw,1.5rem)]"
-                >
-                  <span className="font-mono text-[0.625rem] text-text-muted mr-3 align-middle">0{i + 1}</span>
-                  {item}
-                </motion.span>
-              ))}
+          <motion.div {...reveal(4)} className="md:col-span-5">
+            <div className="flex h-full flex-col justify-between gap-6 rounded-2xl border border-[rgba(184,173,158,0.1)] bg-surface/35 p-6 sm:p-8">
+              <span className="font-mono text-xs uppercase tracking-[0.2em] text-text-muted">
+                Вне кода
+              </span>
+              <div className="flex flex-col">
+                {INTERESTS.map((item) => (
+                  <motion.span
+                    key={item}
+                    whileHover={reduce ? undefined : { x: 6 }}
+                    transition={{ type: 'spring', stiffness: 300, damping: 24 }}
+                    className="cursor-default py-2 font-display text-[clamp(1.25rem,3vw,1.5rem)] font-black uppercase leading-tight text-text transition-colors duration-300 hover:text-accent"
+                  >
+                    {item}
+                  </motion.span>
+                ))}
+              </div>
             </div>
           </motion.div>
 
-          <motion.div
-            {...reveal(6)}
-            className="order-3 lg:order-none col-span-5 lg:col-span-7 relative overflow-hidden rounded-2xl border border-[rgba(184,173,158,0.08)] min-h-[9.375rem] lg:min-h-[11.25rem]"
-          >
-            <div
-              className="absolute inset-0 opacity-40"
-              style={{ background: 'radial-gradient(120% 95% at 12% 108%, var(--color-accent), transparent 72%)' }}
-            />
-            <ChelyabinskMark className="pointer-events-none absolute -right-2 bottom-0 hidden h-[118%] w-auto text-accent sm:block lg:right-2" />
-            <div className="relative z-10 h-full p-4 sm:p-5 lg:p-6 flex flex-col justify-between gap-5 lg:gap-8">
-              <span className="font-mono text-[0.5625rem] sm:text-[0.625rem] uppercase tracking-[0.2em] text-text-muted">Координаты</span>
-              <div className="flex flex-col gap-1">
-                <span className="font-mono text-[0.6875rem] lg:text-xs text-text">55.16° N</span>
-                <span className="font-mono text-[0.6875rem] lg:text-xs text-text">61.43° E</span>
+          <motion.div {...reveal(5)} className="md:col-span-7">
+            <div className="relative min-h-[12.5rem] overflow-hidden rounded-2xl border border-[rgba(184,173,158,0.1)] bg-surface/40">
+              <div className="pointer-events-none absolute inset-0 opacity-85">
+                <VectorField spacing={26} needleLength={11} />
+              </div>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-45"
+                style={{ background: 'radial-gradient(110% 90% at 10% 110%, var(--color-accent), transparent 70%)' }}
+              />
+              <ChelyabinskMark className="pointer-events-none absolute -right-2 bottom-0 hidden h-[116%] w-auto text-accent/80 sm:block lg:right-3" />
+              <div className="relative z-10 flex h-full min-h-[12.5rem] flex-col justify-between gap-6 p-6 sm:p-8">
+                <span className="font-mono text-xs uppercase tracking-[0.2em] text-text-muted">Координаты</span>
+                <div className="flex flex-col gap-1">
+                  <span className="font-mono text-sm text-text">55.16° N</span>
+                  <span className="font-mono text-sm text-text">61.43° E</span>
+                </div>
               </div>
             </div>
           </motion.div>
