@@ -11,6 +11,7 @@ import { VectorField } from '@/components/ui/VectorField';
 import { getArtistImage, getTrackImage } from '@/lib/utils';
 import { musicClient } from '@/lib/music-client';
 import {
+  LASTFM_PROFILE_URL,
   MUSIC_PROFILE_URL,
   type MusicArtist,
   type MusicRange,
@@ -357,15 +358,26 @@ function Hero({ recent }: { recent: MusicTrack[] }) {
                 </div>
                 <MonoLabel className="mt-1.5 block">за неделю</MonoLabel>
               </div>
-              <a
-                href={MUSIC_PROFILE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ml-auto inline-flex items-center gap-1.5 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-text-dim transition-colors hover:text-accent"
-              >
-                ListenBrainz
-                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.6} />
-              </a>
+              <div className="ml-auto flex items-center gap-4">
+                <a
+                  href={MUSIC_PROFILE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-text-dim transition-colors hover:text-accent"
+                >
+                  ListenBrainz
+                  <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.6} />
+                </a>
+                <a
+                  href={LASTFM_PROFILE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-text-dim transition-colors hover:text-accent"
+                >
+                  Last.fm
+                  <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.6} />
+                </a>
+              </div>
             </div>
           </div>
         </div>

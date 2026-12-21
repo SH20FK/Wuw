@@ -34,8 +34,36 @@ export function readMusicCache(query: string) {
   return entry.data;
 }
 
+const STORAGE_PREFIX = 'sh20fk_music_v1:';
+const STORAGE_MAX_AGE = 24 * 60 * 60_000;
+
+function readStorageFallback(query: string): any | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_PREFIX + query);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Entry;
+    if (!parsed || typeof parsed.at !== 'number' || Date.now() - parsed.at > STORAGE_MAX_AGE) {
+      window.localStorage.removeItem(STORAGE_PREFIX + query);
+      return null;
+    }
+    return parsed.data;
+  } catch {
+    return null;
+  }
+}
+
+function writeStorageFallback(query: string, data: any) {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(STORAGE_PREFIX + query, JSON.stringify({ at: Date.now(), data }));
+  } catch {
+  }
+}
+
 export function seedMusicCache(query: string, data: any) {
   cache.set(query, { at: Date.now(), data });
+  writeStorageFallback(query, data);
 }
 
 async function musicRequest<T>(query: string, options: { force?: boolean } = {}): Promise<T | null> {
@@ -50,10 +78,13 @@ async function musicRequest<T>(query: string, options: { force?: boolean } = {})
   const request: Promise<T | null> = fetch(`/api/music?${query}`)
     .then((response) => (response.ok ? response.json() : null))
     .then((data) => {
-      if (data && !data.error) seedMusicCache(query, data);
-      return data as T | null;
+      if (data && !data.error) {
+        seedMusicCache(query, data);
+        return data as T;
+      }
+      return readStorageFallback(query) as T | null;
     })
-    .catch(() => null)
+    .catch(() => readStorageFallback(query) as T | null)
     .finally(() => {
       if (inflight.get(query) === request) inflight.delete(query);
     });

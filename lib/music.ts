@@ -1,6 +1,7 @@
 
 export const MUSIC_USER = 'SH20FK';
 export const MUSIC_PROFILE_URL = `https://listenbrainz.org/user/${MUSIC_USER}/`;
+export const LASTFM_PROFILE_URL = `https://www.last.fm/user/${MUSIC_USER}`;
 
 export type MusicTrack = {
   name: string;

@@ -29,15 +29,33 @@ const LB_HEADERS: Record<string, string> = {
 
 type RawListen = any;
 
-async function lbGet(path: string, timeoutMs = 15000): Promise<{ status: number; json: any }> {
-  const res = await fetch(LB_BASE + path, {
-    headers: LB_HEADERS,
-    cache: 'no-store',
-    signal: AbortSignal.timeout(timeoutMs),
-  });
-  if (res.status === 204) return { status: 204, json: null };
-  if (!res.ok) throw new Error(`ListenBrainz ${res.status}`);
-  return { status: res.status, json: await res.json() };
+async function lbGet(path: string, timeoutMs = 12000, retries = 1): Promise<{ status: number; json: any }> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(LB_BASE + path, {
+        headers: LB_HEADERS,
+        cache: 'no-store',
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (res.status === 204) return { status: 204, json: null };
+      if (!res.ok) {
+        if (res.status >= 500 && attempt < retries) {
+          await new Promise((r) => setTimeout(r, 300));
+          continue;
+        }
+        throw new Error(`ListenBrainz ${res.status}`);
+      }
+      return { status: res.status, json: await res.json() };
+    } catch (err) {
+      lastError = err;
+      if (attempt < retries) {
+        await new Promise((r) => setTimeout(r, 300));
+        continue;
+      }
+    }
+  }
+  throw lastError;
 }
 
 function isMissingOrPlaceholderCover(url: string | null | undefined): boolean {
@@ -433,19 +451,25 @@ function asArray(value: any): any[] {
 }
 
 async function getNow(): Promise<{ track: MusicTrack | null }> {
-  try {
-    const { json } = await lbGet(`/1/user/${encodeURIComponent(USER)}/playing-now`, 12000);
-    const active = asArray(json?.payload?.listens).map(listenToTrack);
+  const [playingRes, recentRes] = await Promise.allSettled([
+    lbGet(`/1/user/${encodeURIComponent(USER)}/playing-now`, 10000, 1),
+    fetchListens(undefined, 5),
+  ]);
+
+  if (playingRes.status === 'fulfilled') {
+    const active = asArray(playingRes.value.json?.payload?.listens).map(listenToTrack);
     if (active.length > 0) {
       const [track] = await enrichTracks(active.slice(0, 1), 1);
       return { track };
     }
-  } catch {
   }
 
-  const listens = await fetchListens(undefined, 5);
-  const recent = dedupeListens(listens).slice(0, 1).map(listenToTrack);
-  return { track: recent.length ? (await enrichTracks(recent, 1))[0] : null };
+  if (recentRes.status === 'fulfilled') {
+    const recent = dedupeListens(recentRes.value).slice(0, 1).map(listenToTrack);
+    return { track: recent.length ? (await enrichTracks(recent, 1))[0] : null };
+  }
+
+  throw recentRes.reason || (playingRes.status === 'rejected' ? playingRes.reason : new Error('ListenBrainz unavailable'));
 }
 
 async function fetchListens(maxTs: string | undefined, count: number): Promise<RawListen[]> {
@@ -607,20 +631,29 @@ const RESPONSE_TTL: Record<string, number> = {
   stats: 60_000,
 };
 
+const CDN_CACHE_CONTROL: Record<string, string> = {
+  now: 'public, s-maxage=20, stale-while-revalidate=300',
+  recent: 'public, s-maxage=30, stale-while-revalidate=600',
+  'top-tracks:week': 'public, s-maxage=300, stale-while-revalidate=3600',
+  'top-tracks:all': 'public, s-maxage=600, stale-while-revalidate=7200',
+  'top-artists:week': 'public, s-maxage=300, stale-while-revalidate=3600',
+  'top-artists:all': 'public, s-maxage=600, stale-while-revalidate=7200',
+  stats: 'public, s-maxage=180, stale-while-revalidate=3600',
+};
+
 const RESPONSE_CACHE_MAX = 40;
 const responseCache = new Map<string, { data: any; expires: number }>();
 const inflight = new Map<string, Promise<any>>();
 
-function readResponseCache(key: string) {
+function readResponseCache(key: string): { fresh: any | null; stale: any | null } {
   const entry = responseCache.get(key);
-  if (!entry) return null;
+  if (!entry) return { fresh: null, stale: null };
   if (entry.expires < Date.now()) {
-    responseCache.delete(key);
-    return null;
+    return { fresh: null, stale: entry.data };
   }
   responseCache.delete(key);
   responseCache.set(key, entry);
-  return entry.data;
+  return { fresh: entry.data, stale: entry.data };
 }
 
 function writeResponseCache(key: string, data: any, ttl: number) {
@@ -676,9 +709,12 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Unknown section' }, { status: 400 });
   }
 
-  const cached = readResponseCache(cacheKey);
-  if (cached) {
-    return NextResponse.json(cached, { headers: { 'X-Music-Cache': 'hit' } });
+  const cacheControl = CDN_CACHE_CONTROL[ttlKey] || 'public, s-maxage=60, stale-while-revalidate=600';
+  const { fresh, stale } = readResponseCache(cacheKey);
+  if (fresh) {
+    return NextResponse.json(fresh, {
+      headers: { 'X-Music-Cache': 'hit', 'Cache-Control': cacheControl },
+    });
   }
 
   try {
@@ -691,8 +727,18 @@ export async function GET(req: NextRequest) {
 
     const data = await pending;
     writeResponseCache(cacheKey, data, RESPONSE_TTL[ttlKey] ?? 60_000);
-    return NextResponse.json(data, { headers: { 'X-Music-Cache': 'miss' } });
+    return NextResponse.json(data, {
+      headers: { 'X-Music-Cache': 'miss', 'Cache-Control': cacheControl },
+    });
   } catch (error: any) {
-    return NextResponse.json({ error: error?.message || 'ListenBrainz request failed' }, { status: 502 });
+    if (stale) {
+      return NextResponse.json(stale, {
+        headers: { 'X-Music-Cache': 'stale', 'Cache-Control': 'public, s-maxage=15, stale-while-revalidate=300' },
+      });
+    }
+    return NextResponse.json(
+      { error: error?.message || 'ListenBrainz request failed' },
+      { status: 502, headers: { 'Cache-Control': 'no-store' } }
+    );
   }
 }
