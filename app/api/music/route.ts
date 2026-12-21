@@ -10,6 +10,7 @@ import {
 } from '@/lib/music';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 25;
 
 const TOKEN = process.env.LISTENBRAINZ_TOKEN;
 const USER = process.env.LISTENBRAINZ_USER || MUSIC_USER;
@@ -27,7 +28,7 @@ const LB_HEADERS: Record<string, string> = {
 
 type RawListen = any;
 
-async function lbGet(path: string, timeoutMs = 4500): Promise<{ status: number; json: any }> {
+async function lbGet(path: string, timeoutMs = 9000): Promise<{ status: number; json: any }> {
   const res = await fetch(LB_BASE + path, {
     headers: LB_HEADERS,
     cache: 'no-store',
@@ -432,7 +433,7 @@ function asArray(value: any): any[] {
 
 async function getNow(): Promise<{ track: MusicTrack | null }> {
   try {
-    const { json } = await lbGet(`/1/user/${encodeURIComponent(USER)}/playing-now`, 3500);
+    const { json } = await lbGet(`/1/user/${encodeURIComponent(USER)}/playing-now`, 8000);
     const active = asArray(json?.payload?.listens).map(listenToTrack);
     if (active.length > 0) {
       const [track] = await enrichTracks(active.slice(0, 1), 1);
@@ -543,7 +544,7 @@ async function getTopTracks(range: MusicRange, limit: number): Promise<{ tracks:
     return { tracks: await enrichTracks(tracks) };
   }
 
-  const { status, json } = await lbGet(`/1/stats/user/${encodeURIComponent(USER)}/recordings?range=all_time&count=${limit}`, 6000);
+  const { status, json } = await lbGet(`/1/stats/user/${encodeURIComponent(USER)}/recordings?range=all_time&count=${limit}`, 9000);
   if (status === 204 || !json?.payload) return { tracks: [], unavailable: true };
 
   const tracks: TopTrack[] = asArray(json.payload.recordings).slice(0, limit).map((item: any) => {
@@ -573,7 +574,7 @@ async function getTopArtists(range: MusicRange, limit: number): Promise<{ artist
     return { artists: await enrichArtists(topArtists.slice(0, limit) as MusicArtist[]) };
   }
 
-  const { status, json } = await lbGet(`/1/stats/user/${encodeURIComponent(USER)}/artists?range=all_time&count=${limit}`, 6000);
+  const { status, json } = await lbGet(`/1/stats/user/${encodeURIComponent(USER)}/artists?range=all_time&count=${limit}`, 9000);
   if (status === 204 || !json?.payload) return { artists: [], unavailable: true };
 
   const artists: MusicArtist[] = asArray(json.payload.artists).slice(0, limit).map((item: any) => ({
@@ -586,7 +587,7 @@ async function getTopArtists(range: MusicRange, limit: number): Promise<{ artist
 
 async function getStats(): Promise<MusicStats> {
   const [{ json }, week] = await Promise.all([
-    lbGet(`/1/user/${encodeURIComponent(USER)}/listen-count`, 4000),
+    lbGet(`/1/user/${encodeURIComponent(USER)}/listen-count`, 8000),
     getWeekListens().catch(() => [] as RawListen[]),
   ]);
   return {
