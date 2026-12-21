@@ -46,7 +46,6 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
 };
 
-/** Applies the stored track colour before first paint so navigation never flashes the brand accent. */
 const ACCENT_BOOT = `(function(){try{var c=localStorage.getItem('SH20FK_accent');if(!c)return;var r=217,g=119,b=87;if(c.indexOf('rgb')===0){var p=c.match(/\\d+/g);if(p&&p.length>=3){r=+p[0];g=+p[1];b=+p[2];}}else if(c.charAt(0)==='#'){var h=c.slice(1);if(h.length===6){r=parseInt(h.slice(0,2),16);g=parseInt(h.slice(2,4),16);b=parseInt(h.slice(4,6),16);}}var sr=Math.floor(r*0.75),sg=Math.floor(g*0.65),sb=Math.floor(b*0.55);var s=document.documentElement.style;s.setProperty('--color-accent',c);s.setProperty('--accent-rgb',r+' '+g+' '+b);s.setProperty('--color-accent-glow','rgba('+r+','+g+','+b+',0.08)');s.setProperty('--color-accent-sub','rgb('+sr+','+sg+','+sb+')');s.setProperty('--accent-sub-rgb',sr+' '+sg+' '+sb);}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

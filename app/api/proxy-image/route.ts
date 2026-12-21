@@ -3,12 +3,6 @@ import sharp from 'sharp';
 
 export const dynamic = 'force-dynamic';
 
-/**
- * Прокси нужен только для одного: клиент сэмплит цвет обложки через canvas, а
- * сторонние CDN не отдают CORS-заголовки. Это не «открытый прокси»: раньше в
- * `?url=` можно было подставить что угодно, включая внутренние адреса
- * (169.254.169.254 и прочий SSRF), поэтому ходим строго по белому списку.
- */
 const ALLOWED_HOSTS = new Set([
   'i.scdn.co',
   'images.genius.com',
@@ -26,7 +20,6 @@ function isAllowed(target: URL) {
   if (target.protocol !== 'https:') return false;
   const host = target.hostname.toLowerCase();
   if (!host || host === 'localhost' || host.endsWith('.local')) return false;
-  // IP-адреса и IPv6 — мимо: они и есть основной вектор SSRF.
   if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(':')) return false;
   if (ALLOWED_HOSTS.has(host)) return true;
   return ALLOWED_SUFFIXES.some((suffix) => host.endsWith(suffix));
@@ -70,9 +63,6 @@ export async function GET(req: NextRequest) {
       return new NextResponse('Image is too large', { status: 413 });
     }
 
-    // Прокси существует ради одной задачи — посчитать средний цвет обложки на
-    // клиенте. Для этого хватает картинки 64×64, поэтому режем на сервере:
-    // вместо 100 КБ по сети уезжает пара килобайт webp.
     const requestedWidth = parseInt(searchParams.get('w') || '', 10);
     const width = Number.isFinite(requestedWidth) ? Math.min(Math.max(requestedWidth, 8), 512) : 64;
 
@@ -85,7 +75,6 @@ export async function GET(req: NextRequest) {
           .webp({ quality: 70 })
           .toBuffer();
       } catch {
-        // Экзотический формат — отдаём оригинал, клиент всё равно сожмёт в 16×16.
         body = buffer;
       }
     }

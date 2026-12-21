@@ -7,7 +7,6 @@ import useMusicStore from '@/store/useMusicStore';
 const BRAND = '#D97757';
 const RADIUS = 1.7;
 
-/** Three.js simplex noise — the height field the contour lines are cut from. */
 const NOISE = `
 vec3 mod289(vec3 x){ return x - floor(x * (1.0/289.0)) * 289.0; }
 vec4 mod289(vec4 x){ return x - floor(x * (1.0/289.0)) * 289.0; }
@@ -82,8 +81,6 @@ varying vec3 vView;
 varying vec3 vPos;
 
 void main() {
-  // Contour density is CONSTANT: the song never adds lines, otherwise the
-  // surface reads as noise instead of a relief.
   float warp = uTime * (0.1 + uEnergy * 0.12);
 
   float h = snoise(vPos * 1.9 + vec3(0.0, warp, warp * 0.28)) * 0.72
@@ -106,7 +103,6 @@ void main() {
   base += uAccent * smoothstep(0.25, 0.95, h) * (0.03 + uEnergy * 0.02);
 
   float rim = pow(1.0 - max(dot(vN, vView), 0.0), 3.2);
-  // slow breathing instead of density changes
   float breath = 0.5 + 0.5 * sin(uTime * 1.1);
 
   vec3 boneLine = mix(uBone, uAccent, 0.3);
@@ -122,9 +118,6 @@ void main() {
 
 export function Sphere() {
   const meshRef = useRef<THREE.Mesh>(null);
-  // Single source of truth: the accent the whole site already uses. It is
-  // persisted between pages, so the sphere never flashes back to the brand
-  // colour when a cover is missing.
   const accentColor = useMusicStore((state) => state.accentColor);
   const isPlaying = useMusicStore((state) => state.nowPlaying?.isPlaying === true);
   const trackUrl = useMusicStore((state) => state.nowPlaying?.url);
@@ -163,7 +156,6 @@ export function Sphere() {
     }
   }, [trackUrl]);
 
-  // Desktop: keep the whole object inside the canvas instead of clipping it.
   const viewportWidth = useThree((state) => state.viewport.width);
   const stageWidth = useThree((state) => state.size.width);
   const shiftX = useMemo(() => {
@@ -184,7 +176,6 @@ export function Sphere() {
     uniforms.uBurst.value = burstRef.current;
 
     if (meshRef.current) {
-      // Always turning on its own; playback only nudges the pace.
       meshRef.current.rotation.y += dt * (0.1 + energyRef.current * 0.06);
       meshRef.current.rotation.x = 0.18 + Math.sin(uniforms.uTime.value * 0.16) * 0.06;
       const breath = 1 + Math.sin(uniforms.uTime.value * 1.1) * (0.003 + energyRef.current * 0.005);

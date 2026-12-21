@@ -13,23 +13,17 @@ const PLACEHOLDER_COVER_MARKERS = [
   'placeholder',
 ];
 
-/** true, если URL — заглушка, а не настоящая обложка. */
 export function isPlaceholderCover(url?: string | null): boolean {
   if (!url) return true;
   const value = url.toLowerCase();
   return PLACEHOLDER_COVER_MARKERS.some((marker) => value.includes(marker));
 }
 
-/**
- * Обложка трека. Пустая строка — значит настоящей картинки нет, и вёрстка
- * рисует монограмму. Реальные URL подставляет /api/music.
- */
 export function getTrackImage(track?: { cover?: string } | null): string {
   const url = track?.cover;
   return url && !isPlaceholderCover(url) ? url : '';
 }
 
-/** Фото артиста — та же логика, что для обложек. */
 export function getArtistImage(artist?: { cover?: string } | null): string {
   const url = artist?.cover;
   return url && !isPlaceholderCover(url) ? url : '';
@@ -44,8 +38,6 @@ function computeAverageColor(imgUrl: string): Promise<string> {
     }
     const img = new Image();
     img.crossOrigin = 'anonymous';
-    // Локальный прокси снимает CORS и заодно отдаёт картинку 64×64: для
-    // усреднения цвета больше не нужно, а трафика уходит в разы меньше.
     img.src = `/api/proxy-image?w=64&url=${encodeURIComponent(imgUrl)}`;
     
     img.onload = () => {
@@ -59,7 +51,6 @@ function computeAverageColor(imgUrl: string): Promise<string> {
         const data = ctx.getImageData(0, 0, 16, 16).data;
         let r = 0, g = 0, b = 0, count = 0;
         
-        // Filter out extreme black, white, and high-grayscale overlay pixels to capture pure cover art color
         for (let i = 0; i < data.length; i += 4) {
           const red = data[i];
           const green = data[i + 1];
@@ -72,7 +63,6 @@ function computeAverageColor(imgUrl: string): Promise<string> {
           const minVal = Math.min(red, green, blue);
           const diff = maxVal - minVal;
           
-          // Color saturation requirement (diff of at least 15 RGB levels helps exclude flat grey/black/white)
           if (diff > 15 && maxVal > 30) {
             r += red;
             g += green;
@@ -82,7 +72,6 @@ function computeAverageColor(imgUrl: string): Promise<string> {
         }
         
         if (count === 0) {
-          // If no highly saturated pixels exist (e.g. monochromatic covers), average non-black pixels
           for (let i = 0; i < data.length; i += 4) {
             const red = data[i];
             const green = data[i + 1];
@@ -105,7 +94,6 @@ function computeAverageColor(imgUrl: string): Promise<string> {
         g = Math.floor(g / count);
         b = Math.floor(b / count);
         
-        // Enhance brightness and saturation specifically for rendering over dark UI elements (#0E0C0F)
         const max = Math.max(r, g, b);
         if (max < 140) {
           const boostFactor = 160 / (max || 1);
@@ -127,11 +115,6 @@ function computeAverageColor(imgUrl: string): Promise<string> {
 
 const averageColorCache = new Map<string, Promise<string>>();
 
-/**
- * Cached wrapper. The same cover is used by the hero sphere, the music page and
- * the poller, so without this each of them would download it again for colour
- * extraction.
- */
 export function getAverageColor(imgUrl: string): Promise<string> {
   if (!imgUrl) return Promise.resolve('#D97757');
 

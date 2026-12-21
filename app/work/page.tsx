@@ -27,18 +27,13 @@ const PROJECTS = [
 export default function WorkPage() {
   return (
     <main className="w-full relative bg-bg min-h-screen flex flex-col overflow-hidden py-14 md:py-20">
-      {/* Soft background ambient gradient glow */}
       <div className="absolute top-1/2 left-1/3 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-accent/[0.02] rounded-full blur-[130px] pointer-events-none" />
 
-      {/* Top section labels */}
       <div className="px-6 sm:px-16 flex items-center justify-between z-10">
-        {/* Заголовок страницы: визуально его роль играет лейбл выше, но поисковику
-            и скринридеру нужен настоящий h1. */}
         <h1 className="sr-only">Работы SH20FK — проекты и стек</h1>
         <SectionLabel>/ WORK</SectionLabel>
       </div>
 
-      {/* Project list */}
       <div className="w-full max-w-5xl mx-auto px-6 md:px-0 mt-8 md:mt-14 relative z-10 flex flex-col border-t border-[rgba(184,173,158,0.08)]">
         {PROJECTS.map((project, index) => (
           <motion.div
@@ -69,7 +64,6 @@ export default function WorkPage() {
           </motion.div>
         ))}
 
-        {/* Cooperation CTA */}
         <motion.div
           initial={{ opacity: 0, y: 28 }}
           animate={{ opacity: 1, y: 0 }}

@@ -10,10 +10,6 @@ import useScrollStore from '@/store/useScrollStore';
 
 const HeroCanvas = dynamic(() => import('@/components/three/HeroCanvas'), { ssr: false });
 
-/**
- * Section entry link: label + arrow capsule.
- * On hover the capsule fills with the accent, the arrow turns 45° and the word takes the accent.
- */
 function SectionLink({ href, label }: { href: string; label: string }) {
   return (
     <Magnetic>
@@ -55,8 +51,6 @@ export function Hero() {
     if (!el) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    // Transform-only kinetic tilt: writing font-weight / letter-spacing every frame
-    // forces a text re-shape and layout on every tick, which is what made scrolling janky.
     let raf = 0;
     let skew = 0;
 
@@ -88,7 +82,6 @@ export function Hero() {
     <section className="relative w-full min-h-screen overflow-hidden flex flex-col">
       {hasWebGL && <HeroCanvas />}
 
-      {/* Main stage — identity on the left, 3D sphere glides over the right column */}
       <div className="relative z-10 flex-1 w-full max-w-[75rem] mx-auto px-6 flex flex-col justify-center pt-28 pb-14">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center w-full">
           <motion.div
@@ -133,7 +126,6 @@ export function Hero() {
             </motion.div>
           </motion.div>
 
-          {/* Reserved stage for the WebGL sphere */}
           <div className="hidden lg:block lg:col-span-4 xl:col-span-5" aria-hidden="true" />
         </div>
       </div>

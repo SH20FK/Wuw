@@ -17,8 +17,6 @@ import {
   type TopTrack,
 } from '@/lib/music';
 
-/* ------------------------------------------------------------------ данные */
-
 const fmt = (value?: string | number) => {
   const n = typeof value === 'number' ? value : parseInt(String(value ?? ''), 10);
   if (!Number.isFinite(n)) return '—';
@@ -34,13 +32,6 @@ const initials = (name: string) => {
     .join('') || '?';
 };
 
-/* ------------------------------------------------------------------ атомы */
-
-/**
- * Обложка с честным фолбэком. Настоящие URL подставляет /api/music (Cover Art
- * Archive → iTunes → Deezer → MusicBrainz), поэтому здесь либо картинка, либо
- * монограмма.
- */
 function Cover({
   track,
   className = '',
@@ -163,7 +154,6 @@ function Skeleton({ className = '' }: { className?: string }) {
   return <div className={`animate-pulse rounded-lg bg-surface ${className}`} />;
 }
 
-/** Переключатель периода для топов: «всё время» / «неделя». */
 function PeriodToggle({
   period,
   onChange,
@@ -210,8 +200,6 @@ function PeriodToggle({
   );
 }
 
-/* ------------------------------------------------------------------ hero */
-
 function Hero({ recent }: { recent: MusicTrack[] }) {
   const { nowPlaying } = useMusicStore();
   const [stats, setStats] = useState<MusicStats | null>(null);
@@ -240,8 +228,6 @@ function Hero({ recent }: { recent: MusicTrack[] }) {
 
   return (
     <section className="relative isolate overflow-hidden pb-10 pt-28 md:pb-12 md:pt-36">
-      {/* фон — та же обложка, размытая. Отдаём её маленьким размером и низким
-          качеством: под blur-[64px] разницы не видно, а вес падает в разы. */}
       <div className="absolute inset-0 -z-10">
         {coverImg ? (
           <Image
@@ -263,7 +249,6 @@ function Hero({ recent }: { recent: MusicTrack[] }) {
 
       <div className="mx-auto w-full max-w-[77.5rem] px-6">
         <div className="grid items-end gap-8 md:grid-cols-[18.75rem_minmax(0,1fr)] md:gap-12">
-          {/* конверт */}
           <div className="relative mx-auto w-[16.25rem] md:mx-0 md:w-[18.75rem]">
             <div
               className="absolute -inset-4 -z-10 rounded-[28px] opacity-45 blur-[44px] transition-colors duration-1000"
@@ -304,7 +289,6 @@ function Hero({ recent }: { recent: MusicTrack[] }) {
             </div>
           </div>
 
-          {/* мета */}
           <div className="min-w-0">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-2">
@@ -360,7 +344,6 @@ function Hero({ recent }: { recent: MusicTrack[] }) {
           </div>
         </div>
 
-        {/* лента последних треков */}
         {recent.length > 0 && (
           <div className="mt-10 border-t border-[rgba(184,173,158,0.1)] pt-6">
             <div className="mb-4 flex items-baseline justify-between gap-4">
@@ -397,8 +380,6 @@ function Hero({ recent }: { recent: MusicTrack[] }) {
   );
 }
 
-/* ------------------------------------------------------------- топ треки */
-
 function TopTracks({
   overall,
   week,
@@ -414,8 +395,6 @@ function TopTracks({
   const tracks = period === 'all' ? overall : week;
   const max = tracks[0]?.playcount || 1;
 
-  // ListenBrainz считает статистику за всё время не для всех аккаунтов (API
-  // отвечает 204). Пока её нет — показываем неделю, а не пустой экран.
   useEffect(() => {
     if (!loading && overallUnavailable) setPeriod('week');
   }, [loading, overallUnavailable]);
@@ -489,8 +468,6 @@ function TopTracks({
   );
 }
 
-/* --------------------------------------------------------------- артисты */
-
 function Artists({
   overall,
   week,
@@ -556,8 +533,6 @@ function Artists({
   );
 }
 
-/* -------------------------------------------------------------- страница */
-
 export default function MusicPage() {
   const [recent, setRecent] = useState<MusicTrack[]>([]);
   const [topTracks, setTopTracks] = useState<TopTrack[]>([]);
@@ -572,8 +547,6 @@ export default function MusicPage() {
   const mounted = useRef(true);
   const firstHistoryRun = useRef(true);
 
-  // История перезапрашивается при смене трека, чтобы «последние» не отставали.
-  // Первый заход идёт через клиентский кэш, смена трека — мимо него.
   useEffect(() => {
     mounted.current = true;
     const force = !firstHistoryRun.current;

@@ -11,7 +11,6 @@ export function Magnetic({ children }: { children: React.ReactNode }) {
   const smoothX = useSpring(x, springConfig);
   const smoothY = useSpring(y, springConfig);
 
-  // Cached ref coordinates to avoid layout thrashing via getBoundingClientRect on mousemove
   const rectRef = useRef<{ centerX: number; centerY: number } | null>(null);
 
   const handleMouseEnter = () => {

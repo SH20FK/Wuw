@@ -35,12 +35,10 @@ export default function SmoothScrollProvider({ children }: { children: ReactNode
     const updateFrame = (time: number) => {
       lenis.raf(time * 1000);
       
-      // Natural spring-like decay towards rest
       currentVelocity += (0.0 - currentVelocity) * 0.07;
       if (currentVelocity < 0.001) {
         currentVelocity = 0.0;
       }
-      // Publish only on a meaningful change so idle frames don't wake every subscriber.
       if (Math.abs(currentVelocity - publishedVelocity) > 0.002) {
         publishedVelocity = currentVelocity;
         setVelocity(currentVelocity);

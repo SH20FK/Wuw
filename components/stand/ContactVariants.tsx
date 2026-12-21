@@ -23,7 +23,6 @@ const CHANNELS: Channel[] = [
   { label: 'Steam', handle: 'SH20FK', href: 'https://steamcommunity.com/search/users/#text=SH20FK', Icon: SiSteam },
 ];
 
-/* ------------------------------------------------------------------ form */
 
 type FormKey = 'name' | 'email' | 'message' | 'subject';
 type FormValues = Record<FormKey, string>;
@@ -115,7 +114,6 @@ async function copyText(value: string) {
   }
 }
 
-/* ------------------------------------------------------------------ V1 — маршрутизатор */
 
 const INTENTS = [
   { id: 'project', label: 'Проект', hint: 'сайт, приложение, мод', subject: 'Новый проект' },
@@ -260,7 +258,6 @@ function V1Router() {
   );
 }
 
-/* ------------------------------------------------------------------ V2 — сплит */
 
 function V2Split() {
   const form = useStandForm();
@@ -385,7 +382,6 @@ function V2Split() {
   );
 }
 
-/* ------------------------------------------------------------------ V3 — редакционная полоса */
 
 function V3Editorial() {
   const form = useStandForm();
@@ -483,7 +479,6 @@ function V3Editorial() {
   );
 }
 
-/* ------------------------------------------------------------------ V4 — визитка */
 
 function V4Card() {
   const form = useStandForm();
@@ -590,7 +585,6 @@ function V4Card() {
   );
 }
 
-/* ------------------------------------------------------------------ V5 — индекс каналов */
 
 function V5Index() {
   const form = useStandForm();
@@ -719,7 +713,6 @@ function V5Index() {
   );
 }
 
-/* ------------------------------------------------------------------ V6 — письмо */
 
 function V6Composer() {
   const form = useStandForm();
@@ -842,7 +835,6 @@ function V6Composer() {
   );
 }
 
-/* ------------------------------------------------------------------ V7 — письмо в предложении */
 
 function V7MadLibs() {
   const form = useStandForm();
@@ -926,7 +918,6 @@ function V7MadLibs() {
   );
 }
 
-/* ------------------------------------------------------------------ V8 — терминал */
 
 function V8Terminal() {
   const form = useStandForm();
@@ -1032,7 +1023,6 @@ function V8Terminal() {
   );
 }
 
-/* ------------------------------------------------------------------ V9 — слоты */
 
 function V9Slots() {
   const form = useStandForm();
@@ -1189,7 +1179,6 @@ function V9Slots() {
   );
 }
 
-/* ------------------------------------------------------------------ export */
 
 const VARIANTS: { id: string; name: string; note: string; node: React.ReactNode }[] = [
   {

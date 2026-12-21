@@ -35,7 +35,6 @@ export function CustomCursor() {
     const handleMouseDown = () => setIsActive(true);
     const handleMouseUp = () => setIsActive(false);
 
-    // One `closest()` walk against a combined selector instead of six queries per mouseover.
     const handlePointerOver = (e: PointerEvent) => {
       const target = e.target as HTMLElement | null;
       const interactive = !!(
@@ -74,7 +73,6 @@ export function CustomCursor() {
     };
   }, [cursorX, cursorY]);
 
-  // Disable custom cursor on mobile/tablet touch devices
   const [isTouchDevice, setIsTouchDevice] = useState(true);
   useEffect(() => {
     setIsTouchDevice('ontouchstart' in window || navigator.maxTouchPoints > 0);
@@ -84,7 +82,6 @@ export function CustomCursor() {
 
   return (
     <>
-      {/* Outer focus halo ring */}
       <motion.div
         className="fixed top-0 left-0 w-6 h-6 rounded-full border border-[var(--color-accent)] pointer-events-none z-[99999]"
         style={{
@@ -95,7 +92,6 @@ export function CustomCursor() {
           borderColor: 'var(--color-accent)',
         }}
       />
-      {/* Inner physical targeting dot */}
       <motion.div
         className="fixed top-0 left-0 w-2 h-2 rounded-full pointer-events-none z-[99999] -translate-x-[2px] -translate-y-[2px]"
         style={{

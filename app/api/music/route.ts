@@ -11,26 +11,10 @@ import {
 
 export const dynamic = 'force-dynamic';
 
-/**
- * Данные о прослушиваниях берём из ListenBrainz (Last.fm API стал платным).
- *
- * Клиент не ходит в ListenBrainz напрямую — только через этот маршрут:
- *   GET /api/music?section=now
- *   GET /api/music?section=recent&limit=12
- *   GET /api/music?section=top-tracks&range=week|all&limit=8
- *   GET /api/music?section=top-artists&range=week|all&limit=6
- *   GET /api/music?section=stats
- *
- * Токен (LISTENBRAINZ_TOKEN) не обязателен для публичных прослушиваний, но
- * если он задан — уходит в Authorization и снимает ограничения приватности.
- */
-
 const TOKEN = process.env.LISTENBRAINZ_TOKEN;
 const USER = process.env.LISTENBRAINZ_USER || MUSIC_USER;
 const LB_BASE = 'https://api.listenbrainz.org';
 
-// Каждый внешний сервис получает жёсткий таймаут, чтобы один зависший провайдер
-// не блокировал выдачу обложек на десятки секунд (см. enrich-логику ниже).
 const UPSTREAM_TIMEOUT_MS = 2500;
 const fetchWithTimeout = (url: string, init: RequestInit = {}, timeoutMs = UPSTREAM_TIMEOUT_MS) =>
   fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
@@ -42,9 +26,6 @@ const LB_HEADERS: Record<string, string> = {
 
 type RawListen = any;
 
-/* --------------------------------------------------------------- ListenBrainz */
-
-/** GET к ListenBrainz. 204 (нет статистики / пусто) — это не ошибка, а null. */
 async function lbGet(path: string, timeoutMs = 4500): Promise<{ status: number; json: any }> {
   const res = await fetch(LB_BASE + path, {
     headers: LB_HEADERS,
@@ -70,10 +51,6 @@ function isMissingOrPlaceholderCover(url: string | null | undefined): boolean {
   );
 }
 
-/**
- * Обложка из Cover Art Archive по данным маппинга ListenBrainz.
- * caa_id — id конкретной картинки в релизе, он точнее, чем «front».
- */
 function coverFromCaa(meta: {
   release_mbid?: string;
   caa_release_mbid?: string;
@@ -86,7 +63,6 @@ function coverFromCaa(meta: {
   return '';
 }
 
-/** Слушание из ListenBrainz → нормализованный трек. */
 function listenToTrack(listen: RawListen): MusicTrack {
   const md = listen?.track_metadata || {};
   const ai = md.additional_info || {};
@@ -111,7 +87,6 @@ function listenToTrack(listen: RawListen): MusicTrack {
   return track;
 }
 
-/** Уникальность прослушивания: импорт из Last.fm и Pano Scrobbler шлют дубли. */
 function listenKey(listen: RawListen): string {
   const md = listen?.track_metadata || {};
   const artist = String(md.artist_name || '').toLowerCase().trim();
@@ -135,8 +110,6 @@ function artistMbidOf(listen: RawListen): string {
   const md = listen?.track_metadata || {};
   return md.mbid_mapping?.artist_mbids?.[0] || md.mbid_mapping?.artists?.[0]?.artist_mbid || md.additional_info?.artist_mbids?.[0] || '';
 }
-
-/* ------------------------------------------------------------ обложки-фолбэки */
 
 async function searchiTunes(term: string, country: string, limit: number): Promise<any[]> {
   try {
@@ -183,7 +156,6 @@ async function fetchiTunesArtworkFromCountry(
   const targetArtist = cleanArtist.toLowerCase();
   const targetTrack = cleanTrack.toLowerCase();
 
-  // Attempt 1: Artist - Track
   let results = await searchiTunes(`${cleanArtist} - ${cleanTrack}`, c, 3);
   if (results.length > 0) {
     const matched = results.find((item: any) => {
@@ -195,11 +167,9 @@ async function fetchiTunesArtworkFromCountry(
     if (matched?.artworkUrl100) return upgradeArtwork(matched.artworkUrl100);
   }
 
-  // Attempt 2: Artist + Track без дефиса
   results = await searchiTunes(`${cleanArtist} ${cleanTrack}`, c, 2);
   if (results[0]?.artworkUrl100) return upgradeArtwork(results[0].artworkUrl100);
 
-  // Attempt 3: только трек + фильтр по артисту
   results = await searchiTunes(cleanTrack, c, 10);
   const match = results.find((item: any) => {
     const a = (item.artistName || '').toLowerCase();
@@ -214,10 +184,8 @@ async function fetchiTunesArtwork(artist: string, trackName: string, country = '
   const cleanArtist = cleanString(artist);
   const cleanTrack = cleanString(trackName);
 
-  // Try relevant stores: Kazahkstan (extremely helpful for Russian releases), Russia, Ukraine, and United States
   const storeCountries = country === 'ru' ? ['kz', 'ru', 'ua', 'us'] : [country, 'kz', 'ru', 'us'];
 
-  // Все регионы опрашиваются параллельно — раньше последовательный обход давал до 12 запросов подряд
   const covers = await Promise.all(
     storeCountries.map((c) => fetchiTunesArtworkFromCountry(cleanArtist, cleanTrack, c))
   );
@@ -262,7 +230,6 @@ async function fetchDeezerArtwork(artist: string, trackName: string): Promise<st
     }
   };
 
-  // Параллельно, но приоритет сохраняем по порядку запросов
   const covers = await Promise.all(queries.map(searchQuery));
   return covers.find(Boolean) ?? null;
 }
@@ -298,8 +265,6 @@ async function fetchMusicBrainzArtwork(artist: string, trackName: string): Promi
   return null;
 }
 
-// Небольшой кэш фолбэков в памяти процесса: /api/music дёргается каждые 10 секунд,
-// и без него одни и те же обложки искались бы в upstream-сервисах заново.
 const COVER_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 const COVER_CACHE_MAX = 500;
 const coverCache = new Map<string, { cover: string | null; ts: number }>();
@@ -335,7 +300,6 @@ async function getFallbackArtwork(artist: string, trackName: string): Promise<st
   const cached = getCachedCover(cacheKey);
   if (cached.hit) return cached.cover;
 
-  // 1. iTunes — первый и самый точный источник обложек.
   const hasCyrillic = /[\u0400-\u04FF]/.test(artist + ' ' + trackName);
   const iTunesCover = await fetchiTunesArtwork(artist, trackName, hasCyrillic ? 'ru' : 'us');
   if (iTunesCover) {
@@ -343,14 +307,12 @@ async function getFallbackArtwork(artist: string, trackName: string): Promise<st
     return iTunesCover;
   }
 
-  // 2. Deezer — быстрый второй эшелон
   const deezerCover = await fetchDeezerArtwork(artist, trackName);
   if (deezerCover) {
     setCachedCover(cacheKey, deezerCover);
     return deezerCover;
   }
 
-  // 3. MusicBrainz / Cover Art Archive — последняя попытка, с укороченным таймаутом
   const musicBrainzCover = await fetchMusicBrainzArtwork(artist, trackName);
   setCachedCover(cacheKey, musicBrainzCover);
   return musicBrainzCover;
@@ -382,15 +344,9 @@ async function fetchiTunesPreviewAndArtwork(artist: string, trackName: string): 
     artworkUrl: string | null;
   }>;
 
-  // Предпочитаем результат с превью, иначе первый с обложкой
   return results.find((r) => r.previewUrl) || results.find((r) => r.artworkUrl) || { previewUrl: null, artworkUrl: null };
 }
 
-/**
- * У ListenBrainz нет фото артистов, поэтому тянем их из Deezer: там картинки
- * 1000x1000 и стабильный CDN. Кэш — на процесс, чтобы повторные запросы
- * /api/music не дёргали Deezer заново.
- */
 const artistImageCache = new Map<string, { image: string | null; ts: number }>();
 
 async function fetchDeezerArtistImage(artistName: string): Promise<string | null> {
@@ -409,15 +365,12 @@ async function fetchDeezerArtistImage(artistName: string): Promise<string | null
       const json = await res.json();
       const target = clean.toLowerCase();
       const list: any[] = Array.isArray(json?.data) ? json.data : [];
-      // Строгое совпадение имени, иначе берём первый результат с картинкой
       const exact = list.find((item) => (item?.name || '').toLowerCase().trim() === target);
       const best = exact || list.find((item) => {
         const name = (item?.name || '').toLowerCase();
         return name && (name.includes(target) || target.includes(name));
       }) || list[0];
       const raw = best?.picture_xl || best?.picture_big || best?.picture_medium || '';
-      // Deezer отдаёт один и тот же файл в разных размерах — просим 500px,
-      // этого хватает и на карточку 200px, и на retina.
       if (raw && !raw.includes('/images/artist//')) image = raw.replace(/\/1000x1000-/, '/500x500-');
     }
   } catch {
@@ -432,12 +385,6 @@ async function fetchDeezerArtistImage(artistName: string): Promise<string | null
   return image;
 }
 
-/* ------------------------------------------------------------ обогащение треков */
-
-/**
- * Дотягивает обложки (Cover Art Archive → iTunes → Deezer → MusicBrainz)
- * и, для первых `previewCount` позиций, превью из iTunes.
- */
 async function enrichTracks<T extends MusicTrack>(tracks: T[], previewCount = 0): Promise<T[]> {
   await Promise.all(
     tracks.map(async (track, index) => {
@@ -469,8 +416,6 @@ async function enrichArtists(artists: MusicArtist[]): Promise<MusicArtist[]> {
   return artists;
 }
 
-/* ---------------------------------------------------------- ответы по секциям */
-
 const DAY_SECONDS = 24 * 60 * 60;
 const WEEK_SECONDS = 7 * DAY_SECONDS;
 const LISTENS_PAGE_SIZE = 1000;
@@ -493,7 +438,6 @@ async function getNow(): Promise<{ track: MusicTrack | null }> {
       return { track };
     }
   } catch {
-    // playing-now — необязательный эндпоинт: упадёт — покажем последний трек.
   }
 
   const listens = await fetchListens(undefined, 5);
@@ -501,7 +445,6 @@ async function getNow(): Promise<{ track: MusicTrack | null }> {
   return { track: recent.length ? (await enrichTracks(recent, 1))[0] : null };
 }
 
-/** Страница сырых прослушиваний (от свежих к старым). */
 async function fetchListens(maxTs: string | undefined, count: number): Promise<RawListen[]> {
   const qs = new URLSearchParams({ count: String(count) });
   if (maxTs) qs.set('max_ts', maxTs);
@@ -510,13 +453,10 @@ async function fetchListens(maxTs: string | undefined, count: number): Promise<R
 }
 
 async function getRecent(limit: number): Promise<{ tracks: MusicTrack[] }> {
-  // Берём с запасом: дубли от разных клиентов съедают часть страницы.
   const raw = await fetchListens(undefined, Math.min(limit * 2 + 10, LISTENS_PAGE_SIZE));
   const tracks = dedupeListens(raw).slice(0, limit).map(listenToTrack);
   return { tracks: await enrichTracks(tracks, 2) };
 }
-
-/* --- сырые прослушивания за период: общий кэш для недельных топов и статистики --- */
 
 const WEEK_LISTENS_TTL_MS = 3 * 60_000;
 let weekListensCache: { listens: RawListen[]; expires: number } | null = null;
@@ -531,8 +471,6 @@ async function getWeekListens(): Promise<RawListen[]> {
     const pages: RawListen[] = [];
     let maxTs: string | undefined;
 
-    // Неделя при ~50 прослушиваниях в день — это ~350 записей, хватает одной
-    // страницы; вторая нужна, если выдалось несколько очень активных дней.
     for (let page = 0; page < 2; page++) {
       const batch = await fetchListens(maxTs, LISTENS_PAGE_SIZE);
       pages.push(...batch);
@@ -551,7 +489,6 @@ async function getWeekListens(): Promise<RawListen[]> {
   return weekListensInflight;
 }
 
-/** Топы за неделю считаем по сырым событиям — это точный срез за 7 дней. */
 function aggregateWeek(listens: RawListen[]) {
   const tracks = new Map<string, { track: MusicTrack; playcount: number }>();
   const artists = new Map<string, { artist: MusicArtist; playcount: number }>();
@@ -597,8 +534,6 @@ function aggregateWeek(listens: RawListen[]) {
 
   return { topTracks, topArtists };
 }
-
-/* --- «за всё время» — считает сам ListenBrainz; пока статистика не посчитана, 204 --- */
 
 async function getTopTracks(range: MusicRange, limit: number): Promise<{ tracks: TopTrack[]; unavailable?: boolean }> {
   if (range === 'week') {
@@ -659,8 +594,6 @@ async function getStats(): Promise<MusicStats> {
   };
 }
 
-/* ------------------------------------------------------------------- кэш */
-
 const RESPONSE_TTL: Record<string, number> = {
   now: 8_000,
   recent: 15_000,
@@ -682,7 +615,6 @@ function readResponseCache(key: string) {
     responseCache.delete(key);
     return null;
   }
-  // Освежаем порядок: Map хранит вставку, поэтому переставляем ключ в конец.
   responseCache.delete(key);
   responseCache.set(key, entry);
   return entry.data;
@@ -695,8 +627,6 @@ function writeResponseCache(key: string, data: any, ttl: number) {
   }
   responseCache.set(key, { data, expires: Date.now() + ttl });
 }
-
-/* ------------------------------------------------------------------- GET */
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -749,7 +679,6 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    // Одинаковые параллельные запросы (поллер + страница) ждут один и тот же промис.
     let pending = inflight.get(cacheKey);
     if (!pending) {
       pending = loader();
@@ -761,7 +690,6 @@ export async function GET(req: NextRequest) {
     writeResponseCache(cacheKey, data, RESPONSE_TTL[ttlKey] ?? 60_000);
     return NextResponse.json(data, { headers: { 'X-Music-Cache': 'miss' } });
   } catch (error: any) {
-    // Ошибки не кэшируем: следующий запрос должен попробовать снова.
     return NextResponse.json({ error: error?.message || 'ListenBrainz request failed' }, { status: 502 });
   }
 }

@@ -24,7 +24,6 @@
   will-change: transform;
 }
 
-/* Now-playing equalizer: CSS instead of a JS animation loop that never sleeps */
 @keyframes eq-bar {
   0%, 100% { transform: scaleY(0.2); }
   50% { transform: scaleY(1); }
@@ -35,8 +34,6 @@
   animation: eq-bar 0.7s ease-in-out infinite;
 }
 
-/* Accent change: a ring of the new colour sweeps in from the bottom-right.
-   Pure transform + opacity, so it stays on the compositor. */
 @keyframes accent-splash {
   0%   { transform: translate(50%, 50%) scale(0.02); opacity: 0.95; }
   65%  { opacity: 0.6; }
@@ -58,7 +55,6 @@
   animation: accent-splash 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Music page spectrum: 14 CSS bars instead of a 14-write-per-frame JS loop */
 @keyframes spectrum-bar {
   0%, 100% { transform: scaleY(0.18); }
   50% { transform: scaleY(1); }
@@ -68,7 +64,6 @@
   animation: spectrum-bar 0.9s ease-in-out infinite;
 }
 
-/* Stand inputs: one hairline, no box */
 .v-inp {
   width: 100%;
   background: transparent;
@@ -100,8 +95,6 @@
   100% { transform: translate3d(0, 0, 0); }
 }
 
-/* Film grain as a composited CSS layer instead of a per-frame WebGL shader.
-   inset:-6% keeps the edges covered while the layer drifts in steps. */
 .grain-layer {
   position: fixed;
   inset: -6%;
@@ -114,9 +107,6 @@
   animation: grain-shift 1.4s steps(6) infinite;
 }
 
-/* Тихий переход между страницами: новый контент проявляется в пределах 220 мс.
-   Только opacity — без transform и без canvas, чтобы не ловить CLS и не тянуть
-   three.js на каждый маршрут. */
 @keyframes page-fade-in {
   from { opacity: 0; }
   to   { opacity: 1; }
@@ -146,9 +136,6 @@
     --accent-rgb: 217 119 87;
     --accent-sub-rgb: 133 120 104;
     --color-text: #EAE5DC;
-    /* #5A5664 давал 2.7:1 на фоне — ниже порога 4.5:1 для мелкого текста.
-       Подняли до минимального значения, которое проходит и на bg, и на surface;
-       dim заодно чуть светлее, чтобы два уровня серого не слиплись. */
     --color-text-muted: #83808C;
     --color-text-dim: #9C97A3;
 
@@ -166,24 +153,18 @@
     transition: --color-accent 1000ms cubic-bezier(0.25, 1, 0.5, 1), --color-accent-glow 1000ms cubic-bezier(0.25, 1, 0.5, 1);
   }
 
-  /* Адаптив под масштаб и широкие экраны.
-     Дизайн свёрстан в rem и заморожен на ~1200px контейнера, поэтому на 1920+
-     при 100% он выглядел пустым. Растим корневой кегль пропорционально ширине
-     вьюпорта: 16px до ~1450px, дальше линейно до 28px (×1.75) на 2560px — тот
-     же вид, что при 175% приближения, но без ручного зума. */
   @media (min-width: 1280px) {
     html {
       font-size: clamp(16px, 1.1vw, 28px);
     }
   }
 
-  /* Hide scrollbars globally */
   * {
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
   *::-webkit-scrollbar {
-    display: none; /* Chrome, Safari and Opera */
+    display: none;
   }
 
   body {
@@ -195,14 +176,12 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Universal transition for elements that utilize colors, enabling seamless 1000ms accent adjustments */
   a, button, div, span, input, textarea, svg, h1, h2, h3, h4, h5, h6 {
     transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
     transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
     transition-duration: 1000ms;
   }
 
-  /* Foggy Grain reveal effect for Material 3 Work Expressive Container */
   .fog-layer {
     background-color: rgba(24, 22, 32, 0.82);
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 250 250' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.12'/%3E%3C/svg%3E");

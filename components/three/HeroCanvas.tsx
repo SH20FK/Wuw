@@ -5,12 +5,6 @@ import { Sphere } from './Sphere';
 
 const TARGET_FPS = 60;
 
-/**
- * The sphere is slow ambient motion, so there is no reason to burn a 240 Hz
- * display refresh on it. With `frameloop="demand"` we render only when this
- * timer ticks, which caps the scene at TARGET_FPS and leaves the GPU free
- * for scroll and hover work.
- */
 function FrameCap() {
   const invalidate = useThree((state) => state.invalidate);
   useEffect(() => {
@@ -24,7 +18,6 @@ export default function HeroCanvas() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(true);
 
-  // Stop the whole render loop while the hero is off-screen (e.g. reading About).
   useEffect(() => {
     const el = wrapRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
@@ -47,8 +40,6 @@ export default function HeroCanvas() {
       <Canvas
         camera={{ position: [0, 0, 6.5], fov: 45 }}
         gl={{ preserveDrawingBuffer: false, antialias: true, alpha: true, powerPreference: 'high-performance' }}
-        // Без этого canvas рисуется в 1× и на HiDPI/масштабе Windows (125–150%)
-        // растягивается мылом. Ограничиваем сверху 2×, чтобы не жечь GPU на 3× телефонах.
         dpr={[1, 2]}
         frameloop={inView ? 'demand' : 'never'}
         style={{ pointerEvents: 'none' }}

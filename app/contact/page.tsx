@@ -40,7 +40,6 @@ async function solveChallenge(challenge: Challenge) {
     }
     nonce++;
     if (nonce % 500 === 0) {
-      // Yield to the browser so the UI never freezes while the nonce is mined.
       await new Promise((resolve) => setTimeout(resolve, 0));
     }
   }
@@ -330,7 +329,6 @@ export default function ContactPage() {
             />
           </label>
 
-          {/* Honeypot — invisible to humans, irresistible to bots */}
           <div className="pointer-events-none absolute h-0 w-0 overflow-hidden opacity-0" aria-hidden="true">
             <input
               type="text"

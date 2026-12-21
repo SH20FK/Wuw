@@ -26,8 +26,6 @@ export function useMusic() {
         const isPlaying = track.isPlaying === true;
         const coverUrl = getTrackImage(track);
         if (coverUrl) {
-          // Colour follows the cover whether or not playback is active, so the
-          // theme survives a pause instead of snapping back to the brand accent.
           getAverageColor(coverUrl).then((color) => {
             setAccentColor(color);
           }).catch(() => {});
@@ -40,12 +38,9 @@ export function useMusic() {
             gsap.to(grainUniforms, { uIntensity: 0.045, uSpeed: 1.0, duration: 2, onUpdate: updateGrainStore });
           }
         } else {
-          // No cover to sample: keep the theme that is already stored instead of
-          // resetting the whole site to the brand colour.
           gsap.to(grainUniforms, { uIntensity: isPlaying ? 0.025 : 0.02, uSpeed: 0.3, duration: 3, onUpdate: updateGrainStore });
         }
-      } catch (err) {
-        // Network hiccup: keep whatever theme is already stored.
+      } catch {
       }
     }
 

@@ -50,7 +50,6 @@ function Variant({
   );
 }
 
-/* V1 — номер + волосяная линия */
 function IndexLink({ href, index, label }: { href: string; index: string; label: string }) {
   return (
     <Link
@@ -82,7 +81,6 @@ export default function StandPage() {
   return (
     <main className="relative min-h-screen w-full bg-bg px-6 py-16 md:px-16 md:py-24">
       <div className="mx-auto w-full max-w-6xl">
-        {/* header */}
         <header className="flex flex-col gap-4 border-b border-[rgba(184,173,158,0.12)] pb-8">
           <span className="font-mono text-[0.625rem] uppercase tracking-[0.22em] text-text-muted">Стенд / 2026</span>
           <h1 className="font-brand text-[clamp(2rem,6vw,4rem)] font-black uppercase leading-[0.95] tracking-tighter text-text">
@@ -94,7 +92,6 @@ export default function StandPage() {
           </p>
         </header>
 
-        {/* references */}
         <section className="grid gap-6 border-b border-[rgba(184,173,158,0.12)] py-10 md:grid-cols-[230px_1fr] md:gap-8">
           <div className="flex flex-col gap-2">
             <span className="font-mono text-[0.625rem] uppercase tracking-[0.22em] text-text-muted">REF</span>
@@ -122,7 +119,6 @@ export default function StandPage() {
           </ol>
         </section>
 
-        {/* V1 */}
         <Variant id="V1" name="Индекс" note="Номер раздела как в хедере + волосяная линия, которая заливается акцентом. Сейчас стоит на главной.">
           <div className="flex flex-wrap gap-x-10 gap-y-6">
             {ITEMS.map((it) => (
@@ -131,7 +127,6 @@ export default function StandPage() {
           </div>
         </Variant>
 
-        {/* V2 */}
         <Variant id="V2" name="Подчёркивание" note="Крупный кегль, акцентная линия растёт слева. Стрелка уезжает по диагонали.">
           {ITEMS.map((it) => (
             <Link key={it.href} href={it.href} className="group flex items-baseline gap-3 py-1">
@@ -149,7 +144,6 @@ export default function StandPage() {
           ))}
         </Variant>
 
-        {/* V3 */}
         <Variant id="V3" name="Подмена" note="Слово уезжает вверх, снизу поднимается его акцентная копия. Тихий приём, хорошо работает на тёмном.">
           {ITEMS.map((it) => (
             <Link key={it.href} href={it.href} className="group flex items-center gap-3 py-1">
@@ -165,7 +159,6 @@ export default function StandPage() {
           ))}
         </Variant>
 
-        {/* V4 */}
         <Variant id="V4" name="Капсула" note="Стрелка в круге: круг заливается акцентом, стрелка разворачивается на 45°.">
           {ITEMS.map((it) => (
             <Link key={it.href} href={it.href} className="group flex items-center gap-3.5 py-1">
@@ -179,7 +172,6 @@ export default function StandPage() {
           ))}
         </Variant>
 
-        {/* V5 */}
         <Variant id="V5" name="Строки" note="Список на всю ширину: номер, название, стрелка. На hover строка заливается акцентом на 7% и сдвигается.">
           <div className="w-full max-w-[440px] border-t border-[rgba(184,173,158,0.12)]">
             {ITEMS.map((it) => (
@@ -207,7 +199,6 @@ export default function StandPage() {
           </div>
         </Variant>
 
-        {/* V6 */}
         <Variant id="V6" name="Маркер" note="Акцентная плашка-хайлайтер растёт слева под словом, текст инвертируется в цвет фона.">
           {ITEMS.map((it) => (
             <Link key={it.href} href={it.href} className="group inline-flex items-center py-1">
@@ -222,7 +213,6 @@ export default function StandPage() {
           ))}
         </Variant>
 
-        {/* V7 */}
         <Variant id="V7" name="Мета" note="Слева название, справа подпись. На hover подпись сменяется стрелкой, название уезжает вправо.">
           <div className="w-full max-w-[440px]">
             {ITEMS.map((it) => (
@@ -249,7 +239,6 @@ export default function StandPage() {
           </div>
         </Variant>
 
-        {/* V8 */}
         <Variant id="V8" name="Линия до края" note="Название, затем линия до стрелки: на hover линия становится акцентной.">
           {ITEMS.map((it) => (
             <Link key={it.href} href={it.href} className="group flex w-full max-w-[440px] items-center gap-3 py-2">

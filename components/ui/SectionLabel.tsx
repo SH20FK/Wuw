@@ -10,8 +10,6 @@ export function SectionLabel({ children }: { children: React.ReactNode }) {
     if (!el) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    // Transform-only skew. Animating font-weight/letter-spacing here re-shaped
-    // the text on every frame and forced a layout pass while scrolling.
     let raf = 0;
     let skew = 0;
 

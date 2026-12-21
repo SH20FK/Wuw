@@ -28,8 +28,6 @@ const useMusicStore = create<MusicState>((set) => ({
   setGrain: (intensity, speed) => set({ grainIntensity: intensity, grainSpeed: speed }),
   nowPlaying: null,
   setNowPlaying: (track) => set({ nowPlaying: track }),
-  // Restored from storage so the theme survives reloads and route changes
-  // instead of flashing back to the brand colour.
   accentColor: readStoredAccent(),
   setAccentColor: (color) => {
     if (typeof window !== 'undefined') {

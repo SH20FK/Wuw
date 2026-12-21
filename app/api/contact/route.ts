@@ -15,7 +15,6 @@ export async function GET() {
     const timestamp = Date.now();
     const randomValue = crypto.randomBytes(8).toString('hex');
     
-    // Pot of realistic decoy field names for spambots to trigger
     const honeypotPool = [
       'website', 
       'homepage', 
@@ -26,10 +25,8 @@ export async function GET() {
       'postal_decoy', 
       'middle_name'
     ];
-    // Cryptographically select a random field name
     const honeypotField = honeypotPool[crypto.randomInt(0, honeypotPool.length)];
 
-    // Sign the challenge data binding the dynamic honeypot token
     const dataToSign = `${timestamp}-${randomValue}-${honeypotField}`;
     const signature = crypto.createHmac('sha256', CHALLENGE_SECRET)
       .update(dataToSign)
@@ -39,7 +36,7 @@ export async function GET() {
       timestamp,
       randomValue,
       signature,
-      difficulty: 3, // '000' prefix proof of work
+      difficulty: 3,
       honeypotField
     });
   } catch (error) {
@@ -54,7 +51,6 @@ export async function POST(req: NextRequest) {
     const requestBody = await req.json();
     const { name, email, message, challenge, turnstileToken } = requestBody;
 
-    // 1. Invisible Proof-of-Work and honeypot validation
     if (!challenge || typeof challenge !== 'object') {
       console.warn(`Security check missing block from IP: ${clientIp}`);
       return NextResponse.json({ error: 'Security validation block missing' }, { status: 400 });
@@ -65,7 +61,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Security payload incomplete' }, { status: 400 });
     }
 
-    // 2. Honeypot checks - check BOTH the dynamic key assigned and the traditional fallback "website" decoy
     const dynamicHoneypotVal = requestBody[honeypotField];
     if (dynamicHoneypotVal && typeof dynamicHoneypotVal === 'string' && dynamicHoneypotVal.trim() !== '') {
       console.warn(`Dynamic Honeypot triggered! Field "${honeypotField}" filled with "${dynamicHoneypotVal}" from IP ${clientIp}`);
@@ -78,7 +73,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: true, note: 'processed' });
     }
 
-    // 3. Cloudflare Turnstile Verification
     const host = req.headers.get('x-forwarded-host') || req.headers.get('host') || '';
     const isProd = host.includes('sh20fk.ru');
 
@@ -90,7 +84,6 @@ export async function POST(req: NextRequest) {
 
     const useProdKeys = isProd && isSiteKeyConfigured && isSecretKeyConfigured;
 
-    // Always-pass test secret (Cloudflare testing keys, актуальные на 2026)
     const turnstileSecret = useProdKeys ? rawSecretKey : '1x0000000000000000000000000000000AA';
 
     if (!turnstileToken) {
@@ -121,14 +114,12 @@ export async function POST(req: NextRequest) {
       console.error('Turnstile verification network error:', err);
     }
 
-    // Verify timeframe: must be solved and submitted within the past 12 minutes
     const now = Date.now();
     const age = now - Number(timestamp);
     if (age < 0 || age > 720000) {
       return NextResponse.json({ error: 'Security credentials expired. Please send again.' }, { status: 400 });
     }
 
-    // Verify signature integrity
     const expectedSignature = crypto.createHmac('sha256', CHALLENGE_SECRET)
       .update(`${timestamp}-${randomValue}-${honeypotField}`)
       .digest('hex');
@@ -137,14 +128,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Security signature mismatch' }, { status: 400 });
     }
 
-    // Verify Proof of Work
     const salt = `${timestamp}-${randomValue}-${signature}`;
     const hash = crypto.createHash('sha256').update(salt + nonce).digest('hex');
     if (!hash.startsWith('000')) {
       return NextResponse.json({ error: 'Cryptographic security verification failed' }, { status: 400 });
     }
 
-    // 3. Size constraints and presence validations
     if (!name || typeof name !== 'string' || !name.trim()) {
       return NextResponse.json({ error: 'Name is required' }, { status: 400 });
     }
@@ -159,7 +148,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Email is too long (max 100 characters)' }, { status: 400 });
     }
 
-    // More robust regex check for email format validation
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     const emailStr = email.trim();
     if (!emailRegex.test(emailStr)) {
@@ -232,8 +220,7 @@ export async function POST(req: NextRequest) {
           if (body.parameters?.retry_after) {
             waitSeconds = ` (повторите через ${body.parameters.retry_after} сек.)`;
           }
-        } catch (e) {
-          // ignore parse error, keep simple
+        } catch {
         }
         return NextResponse.json(
           { error: `Бот перегружен запросами${waitSeconds}` },

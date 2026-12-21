@@ -34,7 +34,6 @@ export function About() {
       <div className="mx-auto w-full max-w-[75rem] px-6">
         <SectionLabel>/ ABOUT</SectionLabel>
 
-        {/* Statement — the name takes the full measure instead of hiding in a card */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-end">
           <motion.h2
             {...reveal(0)}
@@ -57,7 +56,6 @@ export function About() {
         </div>
       </div>
 
-      {/* Full-bleed stack strip */}
       <div className="relative mt-12 md:mt-16 w-full border-y border-[rgba(184,173,158,0.08)] py-4 md:py-5 overflow-hidden">
         <div className="marquee-track flex w-max">
           {[0, 1].map((copy) => (
@@ -76,9 +74,7 @@ export function About() {
       </div>
 
       <div className="mx-auto w-full max-w-[75rem] px-6 mt-3">
-        {/* Bento — 7/5 then 5/4/3, no empty cells */}
         <div className="grid grid-cols-12 gap-x-3 gap-y-8 lg:gap-3">
-          {/* Bio — open editorial text on phones, card on desktop */}
           <motion.div
             {...reveal(2)}
             className="col-span-12 lg:col-span-7 flex flex-col justify-between gap-8 lg:gap-10 lg:rounded-2xl lg:border lg:border-[rgba(184,173,158,0.08)] lg:bg-surface/40 lg:p-8"
@@ -97,7 +93,6 @@ export function About() {
             </Link>
           </motion.div>
 
-          {/* Status — narrow card next to the plate on phones */}
           <motion.div
             {...reveal(3)}
             className="col-span-7 lg:col-span-5 rounded-2xl border border-accent/25 bg-accent/[0.06] p-5 sm:p-6 lg:p-8 flex flex-col justify-between gap-6 lg:gap-10"
@@ -117,7 +112,6 @@ export function About() {
             </div>
           </motion.div>
 
-          {/* Interests — open list with a hairline on phones */}
           <motion.div
             {...reveal(5)}
             className="order-4 lg:order-none col-span-12 lg:col-span-5 border-t border-[rgba(184,173,158,0.08)] pt-8 lg:border lg:rounded-2xl lg:p-8 flex flex-col justify-between gap-5 lg:gap-8"
@@ -138,7 +132,6 @@ export function About() {
             </div>
           </motion.div>
 
-          {/* Material plate — sits beside the status card on phones */}
           <motion.div
             {...reveal(6)}
             className="order-3 lg:order-none col-span-5 lg:col-span-7 relative overflow-hidden rounded-2xl border border-[rgba(184,173,158,0.08)] min-h-[9.375rem] lg:min-h-[11.25rem]"

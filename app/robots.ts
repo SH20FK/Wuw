@@ -8,7 +8,6 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        // Стенды с вариантами — рабочий стол, а не контент сайта.
         disallow: ['/stand', '/stand/'],
       },
     ],

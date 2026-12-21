@@ -24,7 +24,6 @@ export function NowPlayingFAB() {
   const previewUrl = nowPlaying?.previewUrl;
   const isNowPlayingLive = nowPlaying?.isPlaying === true;
 
-  // Handle outside clicks to collapse the detailed view
   useEffect(() => {
     if (!isExpanded) return;
     const handleOutsideClick = (e: MouseEvent) => {
@@ -36,7 +35,6 @@ export function NowPlayingFAB() {
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, [isExpanded]);
 
-  // Clean up Audio components on change/unmount
   useEffect(() => {
     return () => {
       if (animationFrameRef.current) {
@@ -62,7 +60,6 @@ export function NowPlayingFAB() {
     };
   }, [nowPlaying]);
 
-  // Initialize live audio analyzer
   const initAnalyser = (audio: HTMLAudioElement) => {
     if (typeof window === 'undefined') return;
     try {
@@ -78,7 +75,7 @@ export function NowPlayingFAB() {
 
       if (!analyserRef.current) {
         const analyser = ctx.createAnalyser();
-        analyser.fftSize = 64; // Frequency bin count = 32
+        analyser.fftSize = 64;
         analyserRef.current = analyser;
       }
 
@@ -93,7 +90,6 @@ export function NowPlayingFAB() {
     }
   };
 
-  // Play/Pause handling for iTunes preview URL
   const togglePlayPreview = (e: React.MouseEvent) => {
     e.stopPropagation();
 
@@ -102,7 +98,7 @@ export function NowPlayingFAB() {
     if (!audioRef.current) {
       const audio = new Audio(previewUrl);
       audio.crossOrigin = "anonymous";
-      audio.volume = 0.08; // Delicate micro-listening volume
+      audio.volume = 0.08;
       audio.loop = true;
       audioRef.current = audio;
 
@@ -122,13 +118,12 @@ export function NowPlayingFAB() {
     }
   };
 
-  // Real-time animation loop for live analyser or sinusoidal simulated visuals
   useEffect(() => {
     if (!isExpanded) return;
 
     let active = true;
-    const frequencyData = new Uint8Array(32); // Holds the 32 bins of fftSize 64
-    const currentHeights = [12, 12, 12, 12, 12, 12]; // Keep state inside loop closure for lerp calculation
+    const frequencyData = new Uint8Array(32);
+    const currentHeights = [12, 12, 12, 12, 12, 12];
 
     const renderTick = () => {
       if (!active) return;
@@ -154,17 +149,14 @@ export function NowPlayingFAB() {
           let targetPercent = 12;
 
           if (hasLiveAnalyser) {
-            // Pick index across the full 32 bin spectrum spacing evenly (approx step = 5)
             const index = i * 5;
             const rawVal = frequencyData[index] || 0;
             targetPercent = Math.min(100, Math.max(12, (rawVal / 220) * 100));
           } else {
-            // Multi-frequency phase-shifted sine wave simulation backup
             const wave = Math.sin(time * (1 + i * 0.35) + i) * 35 + Math.cos(time * 0.6 - i) * 15 + 50;
-            targetPercent = isNowPlayingLive ? Math.max(12, Math.min(100, wave)) : 12; // Flat indicator when not streaming
+            targetPercent = isNowPlayingLive ? Math.max(12, Math.min(100, wave)) : 12;
           }
 
-          // Buttery smooth linear interpolation (lerp with factor 0.3)
           currentHeights[i] += (targetPercent - currentHeights[i]) * 0.3;
           bar.style.height = `${currentHeights[i]}%`;
         }
@@ -191,7 +183,6 @@ export function NowPlayingFAB() {
     <div ref={containerRef} className="fixed bottom-6 right-6 z-40">
       <AnimatePresence initial={false} mode="wait">
         {!isExpanded ? (
-          /* Slipped Compact View */
           <motion.div
             layoutId="fab-container"
             onClick={() => setIsExpanded(true)}
@@ -220,7 +211,6 @@ export function NowPlayingFAB() {
               <div className="font-body text-[0.625rem] text-text-muted max-w-[8.75rem] truncate">{nowPlaying.artist}</div>
             </div>
 
-            {/* Micro compact equalizers */}
             <div className="flex items-end gap-[2px] h-3 w-4 shrink-0 pb-0.5">
               {[...Array(3)].map((_, i) => (
                 <span
@@ -236,13 +226,11 @@ export function NowPlayingFAB() {
             </div>
           </motion.div>
         ) : (
-          /* Expanded Detailed Card */
           <motion.div
             layoutId="fab-container"
             transition={spring.snappy}
             className="w-[18.125rem] p-5 rounded-2xl bg-surface/95 border border-[rgba(184,173,158,0.18)] backdrop-blur-[20px] shadow-2xl flex flex-col gap-4 select-none"
           >
-            {/* Header row */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="relative flex h-2 w-2">
@@ -261,7 +249,6 @@ export function NowPlayingFAB() {
               </button>
             </div>
 
-            {/* Cover & complete metadata list */}
             <div className="flex gap-4">
               <div className="relative w-16 h-16 rounded-lg overflow-hidden border border-[rgba(184,173,158,0.1)] shrink-0 self-start">
                 {coverUrl ? (
@@ -287,9 +274,7 @@ export function NowPlayingFAB() {
               </div>
             </div>
 
-            {/* Multi-sine visual simulation or Active WebGL playback context */}
             <div className="bg-[rgba(14,12,15,0.4)] border border-[rgba(184,173,158,0.06)] px-3 py-2 rounded-lg flex items-center justify-between">
-              {/* Honest equalizer bands */}
               <div className="flex items-end gap-[3px] h-6 w-12 pb-0.5">
                 {[...Array(6)].map((_, i) => (
                   <span
@@ -301,7 +286,6 @@ export function NowPlayingFAB() {
                 ))}
               </div>
 
-              {/* Streaming pre-auditions */}
               {previewUrl ? (
                 <button
                   onClick={togglePlayPreview}
@@ -326,7 +310,6 @@ export function NowPlayingFAB() {
               )}
             </div>
 
-            {/* Transition to the full statistics page */}
             <div className="flex items-center justify-end border-t border-[rgba(184,173,158,0.08)] pt-3 text-[0.625rem]">
               <Link 
                 href="/music" 

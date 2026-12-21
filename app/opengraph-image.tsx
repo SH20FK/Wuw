@@ -65,16 +65,15 @@ function getAccentColor(artist: string, track: string): string {
   for (let i = 0; i < str.length; i++) {
     hash = str.charCodeAt(i) + ((hash << 5) - hash);
   }
-  // Warm, premium cozy palette of design accent colors
   const colors = [
-    '#B8AD9E', // Warm Taupe
-    '#7A8A97', // Muted Steel Blue
-    '#D97757', // Coral
-    '#828D95', // Slate Grey
-    '#A6807B', // Muted Terracotta
-    '#8C9FA6', // Soft Ocean
-    '#9E8F80', // Soft Sand
-    '#A18E97', // Muted Amethyst
+    '#B8AD9E',
+    '#7A8A97',
+    '#D97757',
+    '#828D95',
+    '#A6807B',
+    '#8C9FA6',
+    '#9E8F80',
+    '#A18E97',
   ];
   return colors[Math.abs(hash) % colors.length];
 }
@@ -85,7 +84,7 @@ export default async function Image() {
   
   const accentColor = track 
     ? getAccentColor(track.artist, track.name) 
-    : '#B8AD9E'; // Falling back to premium warm taupe
+    : '#B8AD9E';
 
   return new ImageResponse(
     (
@@ -105,7 +104,6 @@ export default async function Image() {
           overflow: 'hidden',
         }}
       >
-        {/* Background glow using accentColor */}
         <div
           style={{
             position: 'absolute',
@@ -118,7 +116,6 @@ export default async function Image() {
           }}
         />
 
-        {/* Top Header Row */}
         <div
           style={{
             display: 'flex',
@@ -150,7 +147,6 @@ export default async function Image() {
           </div>
         </div>
 
-        {/* Main Content Area */}
         {track ? (
           <div
             style={{
@@ -163,7 +159,6 @@ export default async function Image() {
               marginBottom: '40px',
             }}
           >
-            {/* Track Info (Left) */}
             <div
               style={{
                 display: 'flex',
@@ -228,7 +223,6 @@ export default async function Image() {
               </div>
             </div>
 
-            {/* Overlapping Vinyl + Cover Art Sleeve (Right) */}
             <div
               style={{
                 display: 'flex',
@@ -238,7 +232,6 @@ export default async function Image() {
                 alignItems: 'center',
               }}
             >
-              {/* Vinyl Record Model */}
               <div
                 style={{
                   display: 'flex',
@@ -255,7 +248,6 @@ export default async function Image() {
                   boxShadow: '0 10px 30px rgba(0,0,0,0.6)',
                 }}
               >
-                {/* Core vinyl hole label with track accent color */}
                 <div
                   style={{
                     width: '76px',
@@ -279,7 +271,6 @@ export default async function Image() {
                 </div>
               </div>
 
-              {/* Album Cover Art Jacket (stuck in front) */}
               <div
                 style={{
                   display: 'flex',
@@ -340,7 +331,6 @@ export default async function Image() {
               marginBottom: '40px',
             }}
           >
-            {/* Portfolio Info (Left) */}
             <div
               style={{
                 display: 'flex',
@@ -381,7 +371,6 @@ export default async function Image() {
               </div>
             </div>
 
-            {/* Architectural Status Block (Right) */}
             <div
               style={{
                 display: 'flex',
@@ -404,7 +393,6 @@ export default async function Image() {
           </div>
         )}
 
-        {/* Bottom Bar Row */}
         <div
           style={{
             display: 'flex',
