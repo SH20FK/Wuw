@@ -22,7 +22,7 @@ export function SiteFooter() {
   const isContact = pathname === '/contact';
 
   return (
-    <footer className="relative w-full border-t border-[rgba(184,173,158,0.1)] bg-bg">
+    <footer className="relative w-full border-t border-[rgba(184,173,158,0.1)]">
       <div className="mx-auto flex w-full max-w-[75rem] flex-col gap-10 px-6 pb-24 pt-14 md:pt-16">
         {!isContact && (
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">

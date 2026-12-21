@@ -58,11 +58,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ClientBoot />
         <CustomCursor />
         <SmoothScrollProvider>
+          <AccentSplash />
           <BackgroundWrapper />
           <NavBar />
-          <PageFade>{children}</PageFade>
-          <SiteFooter />
-          <AccentSplash />
+          <div className="relative z-10">
+            <PageFade>{children}</PageFade>
+            <SiteFooter />
+          </div>
           <NowPlayingFAB />
         </SmoothScrollProvider>
         <SpeedInsights />

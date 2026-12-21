@@ -4,7 +4,7 @@ import { AsciiSignalCanvas } from '@/components/three/AsciiSignalCanvas';
 
 export default function NotFound() {
   return (
-    <main className="relative flex min-h-[100dvh] w-full flex-col justify-center overflow-hidden bg-bg px-6 pt-20">
+    <main className="relative flex min-h-[100dvh] w-full flex-col justify-center overflow-hidden px-6 pt-20">
       <div className="pointer-events-none absolute inset-0 opacity-65">
         <AsciiSignalCanvas />
       </div>

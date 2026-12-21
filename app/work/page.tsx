@@ -12,7 +12,7 @@ export default function WorkPage() {
   const reduce = useReducedMotion();
 
   return (
-    <main className="relative flex min-h-[100dvh] w-full flex-col overflow-hidden bg-bg pb-20 pt-28 md:pt-36">
+    <main className="relative flex min-h-[100dvh] w-full flex-col overflow-hidden pb-20 pt-28 md:pt-36">
       <div className="pointer-events-none absolute left-1/3 top-1/2 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/[0.03] blur-[130px]" />
 
       <div className="relative z-10 mx-auto w-full max-w-[75rem] px-6">

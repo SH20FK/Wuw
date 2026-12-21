@@ -1,10 +1,8 @@
 'use client';
 
-import { useState } from 'react';
 import { ChelyabinskMark } from '@/components/ui/ChelyabinskMark';
 import { VectorField } from '@/components/ui/VectorField';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Pause, Play } from 'lucide-react';
 
 const INTERESTS = ['Minecraft Modding', 'Russian Rap', 'Anime'];
 
@@ -22,7 +20,6 @@ const MARQUEE = [
 
 export function About() {
   const reduce = useReducedMotion();
-  const [marqueePaused, setMarqueePaused] = useState(false);
 
   const reveal = (i: number) => ({
     initial: reduce ? undefined : { opacity: 0, y: 24 },
@@ -53,10 +50,7 @@ export function About() {
       </div>
 
       <div className="relative mt-10 w-full overflow-hidden border-y border-[rgba(184,173,158,0.08)] py-4 md:mt-14 md:py-5">
-        <div
-          className="marquee-track flex w-max"
-          style={marqueePaused ? { animationPlayState: 'paused' } : undefined}
-        >
+        <div className="marquee-track flex w-max">
           {[0, 1].map((copy) => (
             <div key={copy} className="flex items-center gap-8 pr-8 md:gap-12 md:pr-12" aria-hidden={copy === 1}>
               {MARQUEE.map((word) => (
@@ -70,25 +64,6 @@ export function About() {
             </div>
           ))}
         </div>
-
-        <button
-          type="button"
-          onClick={() => setMarqueePaused((p) => !p)}
-          aria-label={marqueePaused ? 'Возобновить бегущую строку технологий' : 'Остановить бегущую строку технологий'}
-          className="absolute right-4 top-1/2 z-10 inline-flex -translate-y-1/2 items-center gap-1.5 rounded-full border border-[rgba(184,173,158,0.16)] bg-bg/90 px-3 py-1.5 font-mono text-[0.625rem] uppercase tracking-[0.14em] text-text-dim backdrop-blur-md transition-colors hover:border-accent/50 hover:text-text"
-        >
-          {marqueePaused ? (
-            <>
-              <Play className="h-3 w-3 text-accent" strokeWidth={1.6} aria-hidden="true" />
-              <span>Пуск</span>
-            </>
-          ) : (
-            <>
-              <Pause className="h-3 w-3 text-accent" strokeWidth={1.6} aria-hidden="true" />
-              <span>Пауза</span>
-            </>
-          )}
-        </button>
       </div>
 
       <div className="mx-auto mt-6 w-full max-w-[75rem] px-6">

@@ -250,7 +250,7 @@ function Hero({ recent }: { recent: MusicTrack[] }) {
         <div className="pointer-events-none absolute inset-0 opacity-25">
           <VectorField spacing={34} needleLength={10} />
         </div>
-        <div className="absolute inset-0 bg-gradient-to-b from-bg/50 via-bg/80 to-bg" />
+        <div className="absolute inset-0 bg-gradient-to-b from-bg/45 via-bg/70 to-transparent" />
       </div>
 
       <div className="mx-auto w-full max-w-[77.5rem] px-6">
@@ -647,7 +647,7 @@ export default function MusicPage() {
   }, []);
 
   return (
-    <main className="relative min-h-[100dvh] w-full bg-bg pb-12">
+    <main className="relative min-h-[100dvh] w-full pb-12">
       <Hero recent={recent} />
 
       <TopTracks
